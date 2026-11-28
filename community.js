@@ -138,6 +138,7 @@ function commentForm(section) {
       sitekey: siteKey,
       action: 'digitals-comment',
       language: 'uk',
+      size: form.clientWidth < 300 ? 'compact' : 'normal',
       callback(value) {
         token = value;
         send.disabled = submitting;
