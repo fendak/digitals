@@ -119,55 +119,34 @@ function field(label, name, tag, max) {
 function commentForm(section) {
   const form = el('form', '', 'digitals-form');
   const challenge = el('div');
+  challenge.id = 'digitals-turnstile';
   const send = el('button', 'Надіслати коментар');
   const status = el('p', '', 'digitals-status');
   status.setAttribute('role', 'status');
-  send.disabled = true;
   form.append(field('Ім’я', 'author', 'input', 60), field('Коментар', 'body', 'textarea', 2000), challenge, send, status);
   section.append(el('p', 'Коментар з’явиться після перевірки модератором.', 'digitals-status'), form);
 
-  let token;
   let widget;
+  let loader;
+  let pending;
+  let verifying = false;
   let submitting = false;
-  function clearToken() {
-    token = undefined;
-    send.disabled = true;
+  let timer;
+
+  function stopVerification(message) {
+    clearTimeout(timer);
+    pending = undefined;
+    verifying = false;
+    status.textContent = message;
+    send.disabled = false;
   }
-  function showChallenge() {
-    widget = window.turnstile.render(challenge, {
-      sitekey: siteKey,
-      action: 'digitals-comment',
-      language: 'uk',
-      size: form.clientWidth < 300 ? 'compact' : 'normal',
-      callback(value) {
-        token = value;
-        send.disabled = submitting;
-      },
-      'expired-callback': clearToken,
-      'error-callback': () => {
-        clearToken();
-        status.textContent = 'Не вдалося пройти перевірку. Спробуйте оновити сторінку.';
-      }
-    });
-  }
-  const loader = el('script');
-  loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=digitalsTurnstileReady';
-  loader.async = true;
-  window.digitalsTurnstileReady = showChallenge;
-  loader.addEventListener('error', () => {
-    status.textContent = 'Перевірка від спаму тимчасово недоступна.';
-  });
-  document.head.append(loader);
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!token || submitting) return;
-    const fields = new FormData(form);
-    const author = fields.get('author').trim();
-    const body = fields.get('body').trim();
-    if (!author || !body) {
-      status.textContent = 'Введіть ім’я та текст коментаря.';
-      return;
-    }
+
+  async function publishComment(token) {
+    if (!pending || !verifying) return;
+    clearTimeout(timer);
+    const {author, body} = pending;
+    pending = undefined;
+    verifying = false;
     submitting = true;
     send.disabled = true;
     status.textContent = 'Надсилання…';
@@ -177,12 +156,73 @@ function commentForm(section) {
       status.textContent = 'Дякуємо! Коментар надіслано на модерацію.';
     } catch (error) {
       status.textContent = error.message === 'verification'
-        ? 'Потрібно повторити перевірку від спаму.'
+        ? 'Потрібно повторити перевірку від спаму. Натисніть «Надіслати коментар» ще раз.'
         : 'Не вдалося надіслати коментар. Спробуйте ще раз.';
     } finally {
       submitting = false;
-      clearToken();
-      window.turnstile.reset(widget);
+      send.disabled = false;
+    }
+  }
+
+  function verify() {
+    if (!pending) return;
+    try {
+      if (widget === undefined) {
+        widget = window.turnstile.render(challenge, {
+          sitekey: siteKey,
+          action: 'digitals-comment',
+          language: 'uk',
+          size: form.clientWidth < 300 ? 'compact' : 'normal',
+          execution: 'execute',
+          appearance: 'interaction-only',
+          callback: publishComment,
+          'expired-callback': () => stopVerification('Термін перевірки минув. Натисніть «Надіслати коментар» ще раз.'),
+          'timeout-callback': () => stopVerification('Перевірка не завершилася. Спробуйте ще раз.'),
+          'error-callback': () => {
+            stopVerification('Не вдалося пройти перевірку від спаму. Спробуйте ще раз.');
+            return true;
+          }
+        });
+      } else {
+        window.turnstile.reset(widget);
+      }
+      window.turnstile.execute('#digitals-turnstile');
+    } catch {
+      stopVerification('Не вдалося запустити перевірку від спаму. Спробуйте ще раз.');
+    }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (submitting) return;
+    if (verifying) {
+      status.textContent = 'Перевірка від спаму триває. Якщо з’явиться запит, виконайте його.';
+      return;
+    }
+    const fields = new FormData(form);
+    const author = fields.get('author').trim();
+    const body = fields.get('body').trim();
+    if (!author || !body) {
+      status.textContent = 'Введіть ім’я та текст коментаря.';
+      return;
+    }
+    pending = {author, body};
+    verifying = true;
+    status.textContent = 'Перевірка від спаму…';
+    timer = setTimeout(() => stopVerification('Перевірка не завершилася. Натисніть «Надіслати коментар» ще раз.'), 45000);
+    if (window.turnstile?.render) {
+      verify();
+    } else if (!loader) {
+      window.digitalsTurnstileReady = verify;
+      loader = el('script');
+      loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=digitalsTurnstileReady';
+      loader.async = true;
+      loader.addEventListener('error', () => {
+        loader.remove();
+        loader = undefined;
+        stopVerification('Перевірка від спаму недоступна. Перевірте з’єднання і спробуйте ще раз.');
+      });
+      document.head.append(loader);
     }
   });
 }
