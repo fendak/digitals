@@ -1,0 +1,228 @@
+const API = 'https://digitals-pages-community.kadnef.workers.dev';
+const siteKey = '0x4AAAAAAGXjhenbKlfW0Oj1';
+const siteRoot = new URL('./', import.meta.url);
+const titles = {
+  'scrDoc/WhatNew.html': 'Документація 5.0',
+  'scrDoc/WhatNew501.html': 'Документація 5.01',
+  'scrDoc/WhatNew502.html': 'Документація 5.02',
+  'scrDoc/WhatNew503.html': 'Документація 5.03',
+  'scrDoc/WhatNew504.html': 'Документація 5.04',
+  'scrDoc/WhatNew505.html': 'Документація 5.05',
+  'scrRTK/': 'Шаблони для звіту з RTK',
+  'scrRTK/WhatNew.html': 'Що нового у скрипті RTK',
+  'scrRTK/requisites.html': 'Реквізити в DMT-шаблонах',
+  'scrXML/WhatNew.html': 'Оновлення модуля XML'
+};
+const path = location.pathname.slice(siteRoot.pathname.length);
+const page = path.replace(/(?:^|\/)index\.html$/, match => match.startsWith('/') ? '/' : '');
+const host = document.querySelector('[data-digitals-community]');
+const number = new Intl.NumberFormat('uk-UA');
+const date = new Intl.DateTimeFormat('uk-UA', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Kyiv'});
+
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function urlFor(route, params = {}) {
+  const url = new URL(route, API);
+  url.search = new URLSearchParams(params);
+  return url;
+}
+async function request(route, params, body) {
+  const options = {credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(15000)};
+  if (body !== undefined) Object.assign(options, {method: 'POST', body});
+  const response = await fetch(urlFor(route, params), options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'unavailable');
+  return data;
+}
+function panel(id, title) {
+  const section = el('section', '', 'digitals-panel');
+  section.id = id;
+  section.append(el('h2', title));
+  return section;
+}
+async function visitorCounter(container) {
+  const section = panel('digitals-visitors', page ? 'Відвідувачі статті' : 'Відвідувачі сайту');
+  const status = el('p', 'Завантаження…', 'digitals-status');
+  const list = el('dl', '', 'digitals-counts');
+  section.append(status, list);
+  container.append(section);
+  let visitor;
+  try {
+    visitor = localStorage.getItem('digitals-pages-visitor-id');
+    if (!visitor) {
+      visitor = crypto.randomUUID();
+      localStorage.setItem('digitals-pages-visitor-id', visitor);
+    }
+  } catch {
+    visitor = undefined;
+  }
+  try {
+    const totals = await request('/visit', {page}, visitor ?? undefined);
+    for (const [key, label] of [['today', 'Сьогодні'], ['week', 'За 7 днів'], ['month', 'За 30 днів']]) {
+      const metric = el('div');
+      metric.append(el('dt', label), el('dd', number.format(totals[key])));
+      list.append(metric);
+    }
+    status.remove();
+  } catch {
+    status.textContent = 'Статистика тимчасово недоступна.';
+  }
+}
+function authorAndTime(author, created) {
+  const meta = el('div', '', 'digitals-meta');
+  const time = el('time', date.format(new Date(created)));
+  time.dateTime = created;
+  meta.append(el('strong', author), time);
+  return meta;
+}
+async function recentComments(container) {
+  const section = panel('digitals-recent', 'Свіжі коментарі');
+  const status = el('p', 'Завантаження…', 'digitals-status');
+  section.append(status);
+  container.append(section);
+  try {
+    const comments = await request('/recent');
+    if (!comments.length) {
+      status.textContent = 'Поки що немає нових схвалених коментарів.';
+      return;
+    }
+    const list = el('ul', '', 'digitals-recent-list');
+    for (const comment of comments) {
+      if (!Object.hasOwn(titles, comment.page)) continue;
+      const item = el('li');
+      const link = el('a', titles[comment.page]);
+      link.href = new URL(comment.page + '?comment=' + comment.id + '#comment-' + comment.id, siteRoot).href;
+      item.append(authorAndTime(comment.author, comment.created), link, el('p', comment.snippet));
+      list.append(item);
+    }
+    section.append(list);
+    status.remove();
+  } catch {
+    status.textContent = 'Не вдалося завантажити свіжі коментарі.';
+  }
+}
+function field(label, name, tag, max) {
+  const wrapper = el('label', label);
+  const input = el(tag);
+  input.name = name;
+  input.required = true;
+  input.maxLength = max;
+  if (tag === 'input') input.autocomplete = 'name';
+  else input.rows = 4;
+  wrapper.append(input);
+  return wrapper;
+}
+function commentForm(section) {
+  const form = el('form', '', 'digitals-form');
+  const challenge = el('div');
+  const send = el('button', 'Надіслати коментар');
+  const status = el('p', '', 'digitals-status');
+  status.setAttribute('role', 'status');
+  send.disabled = true;
+  form.append(field('Ім’я', 'author', 'input', 60), field('Коментар', 'body', 'textarea', 2000), challenge, send, status);
+  section.append(el('p', 'Коментар з’явиться після перевірки модератором.', 'digitals-status'), form);
+
+  let token;
+  let widget;
+  let submitting = false;
+  function clearToken() {
+    token = undefined;
+    send.disabled = true;
+  }
+  function showChallenge() {
+    widget = window.turnstile.render(challenge, {
+      sitekey: siteKey,
+      action: 'digitals-comment',
+      language: 'uk',
+      callback(value) {
+        token = value;
+        send.disabled = submitting;
+      },
+      'expired-callback': clearToken,
+      'error-callback': () => {
+        clearToken();
+        status.textContent = 'Не вдалося пройти перевірку. Спробуйте оновити сторінку.';
+      }
+    });
+  }
+  const loader = el('script');
+  loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  loader.async = true;
+  loader.addEventListener('load', () => window.turnstile.ready(showChallenge));
+  loader.addEventListener('error', () => {
+    status.textContent = 'Перевірка від спаму тимчасово недоступна.';
+  });
+  document.head.append(loader);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!token || submitting) return;
+    const fields = new FormData(form);
+    const author = fields.get('author').trim();
+    const body = fields.get('body').trim();
+    if (!author || !body) {
+      status.textContent = 'Введіть ім’я та текст коментаря.';
+      return;
+    }
+    submitting = true;
+    send.disabled = true;
+    status.textContent = 'Надсилання…';
+    try {
+      await request('/comments', {page}, JSON.stringify({author, body, token}));
+      form.reset();
+      status.textContent = 'Дякуємо! Коментар надіслано на модерацію.';
+    } catch (error) {
+      status.textContent = error.message === 'verification'
+        ? 'Потрібно повторити перевірку від спаму.'
+        : 'Не вдалося надіслати коментар. Спробуйте ще раз.';
+    } finally {
+      submitting = false;
+      clearToken();
+      window.turnstile.reset(widget);
+    }
+  });
+}
+function articleComments(container) {
+  const section = panel('digitals-comments', 'Коментарі');
+  const list = el('div', '', 'digitals-comment-list');
+  const status = el('p', 'Завантаження…', 'digitals-status');
+  const more = el('button', 'Показати попередні коментарі');
+  more.type = 'button';
+  more.hidden = true;
+  const target = /^comment-(\d+)$/.exec(location.hash.slice(1));
+  let before = target && Number.isSafeInteger(Number(target[1]) + 1) ? String(Number(target[1]) + 1) : undefined;
+  commentForm(section);
+  section.append(status, list, more);
+  container.append(section);
+
+  async function load() {
+    more.disabled = true;
+    try {
+      const data = await request('/comments', before ? {page, before} : {page});
+      for (const comment of data.items) {
+        const item = el('article', '', 'digitals-comment');
+        item.id = 'comment-' + comment.id;
+        item.append(authorAndTime(comment.author, comment.created), el('p', comment.body));
+        list.append(item);
+      }
+      before = data.items.at(-1)?.id;
+      more.hidden = !data.more;
+      status.textContent = list.childElementCount ? '' : 'Поки що немає нових коментарів.';
+      if (target) document.getElementById(target[0])?.scrollIntoView();
+    } catch {
+      status.textContent = 'Не вдалося завантажити коментарі.';
+    } finally {
+      more.disabled = false;
+    }
+  }
+  more.addEventListener('click', load);
+  load();
+}
+if (host && (!page || Object.hasOwn(titles, page))) {
+  visitorCounter(host);
+  if (page) articleComments(host);
+  recentComments(host);
+}
