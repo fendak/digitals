@@ -151,9 +151,9 @@ function commentForm(section) {
     });
   }
   const loader = el('script');
-  loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  loader.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=digitalsTurnstileReady';
   loader.async = true;
-  loader.addEventListener('load', () => window.turnstile.ready(showChallenge));
+  window.digitalsTurnstileReady = showChallenge;
   loader.addEventListener('error', () => {
     status.textContent = 'Перевірка від спаму тимчасово недоступна.';
   });
