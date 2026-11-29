@@ -1,3 +1,20 @@
+html {
+  background: #d9e1e8;
+}
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: #d9e1e8 url("scrDoc/Fon.jpg") center / cover no-repeat;
+  background-blend-mode: multiply;
+}
+body {
+  background-color: transparent;
+  background-image: none;
+}
+
 .digitals-community { display: grid; gap: 1rem; margin: 2rem 0 0; text-align: left; font: 1rem/1.55 Arial, sans-serif; color: #25354a; }
 .digitals-panel { padding: clamp(14px, 3vw, 24px); border: 1px solid #d3deed; border-radius: 8px; background: #fff; box-sizing: border-box; min-width: 0; }
 .digitals-panel h2 { color: #0056b3; margin: 0 0 .65rem; font-size: 1.3rem; }
