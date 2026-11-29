@@ -3,9 +3,6 @@
 .digitals-panel h2 { color: #0056b3; margin: 0 0 .65rem; font-size: 1.3rem; }
 .digitals-status { color: #495d73; margin: .4rem 0; }
 .digitals-status:empty { display: none; }
-.digitals-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .5rem; margin: 0; }
-.digitals-counts div { background: #edf5ff; border-radius: 6px; padding: .5rem .7rem; }
-.digitals-counts dd { margin: 0; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .digitals-form { display: grid; justify-items: start; gap: .7rem; margin: 1rem 0; }
 .digitals-form label { display: grid; gap: .25rem; width: min(100%, 38rem); font-weight: 700; }
 .digitals-form input, .digitals-form textarea { width: 100%; box-sizing: border-box; border: 1px solid #a9b9cb; border-radius: 4px; padding: .5rem; font: inherit; font-weight: 400; }
@@ -19,3 +16,19 @@
 .digitals-meta time { color: #495d73; font-size: .875rem; }
 .digitals-comment p, .digitals-recent-list p { margin: .25rem 0 0; white-space: pre-wrap; }
 .digitals-recent-list { list-style: none; padding: 0; margin: 0; }
+
+.digitals-page-views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .55rem;
+  margin-top: 1.5rem;
+  padding-top: .6rem;
+  border-top: 1px solid #d3deed;
+  color: #526276;
+  font: .8rem/1.5 Arial, sans-serif;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.digitals-page-views strong { font-weight: 600; }
+.digitals-recent-page { box-sizing: border-box; width: min(900px, calc(100% - 24px)); text-align: left; }
+.digitals-recent-page .digitals-community { margin-top: 1rem; }

@@ -44,32 +44,24 @@ function panel(id, title) {
   section.append(el('h2', title));
   return section;
 }
-async function visitorCounter(container) {
-  const section = panel('digitals-visitors', page ? 'Відвідувачі статті' : 'Відвідувачі сайту');
-  const status = el('p', 'Завантаження…', 'digitals-status');
-  const list = el('dl', '', 'digitals-counts');
-  section.append(status, list);
-  container.append(section);
-  let visitor;
+async function pageViews(container) {
+  const footer = el('footer', '', 'digitals-page-views');
+  footer.id = 'digitals-views';
+  const label = el('strong', 'Перегляди сторінки');
+  const summary = el('span', 'Завантаження…');
+  footer.append(label, summary);
+  container.append(footer);
   try {
-    visitor = localStorage.getItem('digitals-pages-visitor-id');
-    if (!visitor) {
-      visitor = crypto.randomUUID();
-      localStorage.setItem('digitals-pages-visitor-id', visitor);
-    }
+    const totals = await request('/views', {page}, '');
+    const metrics = [
+      ['today', 'сьогодні'],
+      ['week', 'за 7 днів'],
+      ['month', 'за 30 днів'],
+      ['total', 'усього']
+    ];
+    summary.textContent = (page ? '' : 'Увесь сайт · ') + metrics.map(([key, name]) => name + ' — ' + number.format(totals[key])).join(' · ');
   } catch {
-    visitor = undefined;
-  }
-  try {
-    const totals = await request('/visit', {page}, visitor ?? undefined);
-    for (const [key, label] of [['today', 'Сьогодні'], ['week', 'За 7 днів'], ['month', 'За 30 днів']]) {
-      const metric = el('div');
-      metric.append(el('dt', label), el('dd', number.format(totals[key])));
-      list.append(metric);
-    }
-    status.remove();
-  } catch {
-    status.textContent = 'Статистика тимчасово недоступна.';
+    summary.textContent = 'Статистика тимчасово недоступна.';
   }
 }
 function authorAndTime(author, created) {
@@ -262,8 +254,15 @@ function articleComments(container) {
   more.addEventListener('click', load);
   load();
 }
-if (host && (!page || Object.hasOwn(titles, page))) {
-  visitorCounter(host);
-  if (page) articleComments(host);
-  recentComments(host);
+if (host && (!page || page === 'comments.html' || Object.hasOwn(titles, page))) {
+  const footerContainer = host.parentElement;
+  const sectionNav = footerContainer.querySelector('nav[aria-label="Навігація розділу"]');
+  if (sectionNav) {
+    const link = el('a', 'Коментарі');
+    link.href = new URL('comments.html', siteRoot).href;
+    sectionNav.append(' · ', link);
+  }
+  if (page === 'comments.html') recentComments(host);
+  else if (page) articleComments(host);
+  pageViews(footerContainer);
 }
