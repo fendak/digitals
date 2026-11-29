@@ -254,7 +254,21 @@ function articleComments(container) {
   more.addEventListener('click', load);
   load();
 }
+async function addSharedMenu() {
+  if (document.querySelector('#menu-container, .menu-wrapper')) return;
+  try {
+    const response = await fetch(new URL('menu.html', siteRoot));
+    if (!response.ok) return;
+    const container = el('div');
+    container.id = 'menu-container';
+    container.innerHTML = await response.text();
+    document.body.prepend(container);
+  } catch {
+    // The page's existing navigation remains available.
+  }
+}
 if (host && (!page || page === 'comments.html' || Object.hasOwn(titles, page))) {
+  addSharedMenu();
   const footerContainer = host.parentElement;
   const sectionNav = footerContainer.querySelector('nav[aria-label="Навігація розділу"]');
   if (sectionNav) {
