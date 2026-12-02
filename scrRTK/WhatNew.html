@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <title>Digitals - геодезія, картографія та землевпорядкування</title>
 <link rel="stylesheet" href="https://fendak.github.io/digitals/style.css">
+  <link rel="stylesheet" href="../community.css">
+  <script type="module" src="../community.js"></script>
 </head>
 
 
@@ -11,7 +13,7 @@
 <body>
 <div id="menu-container"></div>
 <div class="container">
-<h2>Що нового у скрипті <a href="http://digitals.at.ua/blog/shabloni_dlja_zvitu_po_rtk/2016-12-12-18">Шаблони для звіту по RTK</a>? (21.09.2025)<br />
+<h2>Що нового у скрипті <a href="./">Шаблони для звіту по RTK</a>? (21.09.2025)<br />
 &nbsp;</h2>
 
 <p>➡️ В скрипт додано можливість відключати окремі шаблони:<br />
@@ -79,7 +81,8 @@
 ➡️ Покращено умовний знак голубої заливки для ділянок з НКС на схемі GNSS</p>
 
 <p>Оновлення скрипту безкоштовне. Для оновлення звертайтесь на пошту.</p>
-  </div>
+    <div class="digitals-community" data-digitals-community></div>
+</div>
     <script>
     fetch('https://fendak.github.io/digitals/menu.html')
       .then(response => response.text())
