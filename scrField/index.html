@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Як сформувати в Digitals відомість про контроль диференційного поля GNSS, внести фактичні вимірювання та налаштувати шаблон звіту.">
+  <title>Відомість про контроль диференційного поля | Digitals</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../scrRTK/article.css">
+  <link rel="stylesheet" href="../community.css">
+  <script type="module" src="../community.js"></script>
+</head>
+<body>
+  <main class="container rtk-article">
+    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="./" aria-current="page">Диференційне поле</a></nav>
+    <article>
+      <header>
+        <h1>Відомість про контроль диференційного поля</h1>
+        <p class="lede">Шаблон Digitals для оформлення результатів перевірки координатних поправок GNSS під час RTK-знімання.</p>
+        <p><time datetime="2018-12-09">9 грудня 2018</time></p>
+      </header>
+      <nav class="contents" aria-label="Зміст статті">
+        <a href="#sample">Зразок</a> · <a href="#report">Формування звіту</a> · <a href="#settings">Налаштування</a> · <a href="#files">Довідники</a> · <a href="#contacts">Придбання</a>
+      </nav>
+      <p>Першоджерело посилається на пункт 8 <a href="https://zakon.rada.gov.ua/laws/show/z1646-16#Text">Порядку використання УСК-2000</a>, затвердженого наказом № 509 від 2 грудня 2016 року. У цитованій редакції йдеться про перевірку поправок щонайменше на двох найближчих пунктах ДГМ і ГМЗ, координати яких отримують в адміністратора банку геодезичних даних.</p>
+
+      <h2 id="sample">Зразок відомості</h2>
+      <p><a href="image/50635636.png"><img src="image/s50635636.jpg" alt="Зразок відомості про контроль диференційного поля. Відкрити в повному розмірі." decoding="async"></a></p>
+
+      <h2 id="report">Як сформувати звіт</h2>
+      <ol>
+        <li>Відкрийте в Digitals файл XML, якщо він є. Скрипт можна запустити й без нього.</li>
+        <li>Нанесіть на карту точки, отримані під час знімання, і запустіть скрипт кнопкою <img src="image/47541184.png" alt="Кнопка запуску скрипту" decoding="async">.</li>
+        <li>Відкрийте таблицю у сформованому звіті та замініть демонстраційні координати пунктів ДГМ фактичними координатами, виміряними на місцевості перед початком знімання.</li>
+      </ol>
+      <p><a href="image/87912639.png"><img src="image/s87912639.jpg" alt="Таблиця координат пунктів ДГМ у звіті" loading="lazy" decoding="async"></a></p>
+
+      <h2 id="settings">Налаштування скрипту</h2>
+      <p>Закрийте всі карти до появи сірого фону й знову запустіть скрипт. Відкриється вікно налаштувань.</p>
+      <p><a href="image/63058401.png"><img src="image/s63058401.jpg" alt="Вікно налаштувань скрипту" loading="lazy" decoding="async"></a></p>
+      <ul>
+        <li><strong>Станції GNSS і пункти ДГМ.</strong> Увімкніть ручний вибір, якщо потрібні конкретні станції або пункти. В автоматичному режимі скрипт вибирає найближчі до місця знімання. Для ручного вибору задайте радіус пошуку пунктів ДГМ. За потреби увімкніть прив’язку до трьох пунктів.</li>
+        <li><strong>Шаблон і збереження.</strong> Можна вимкнути автоматичне масштабування й увімкнути збереження звіту в папці «Документація» поруч із файлом XML. Укажіть назву мережі GNSS і назви шаблонів. Якщо перейменували шаблон у папці Digitals, оновіть його назву в налаштуваннях.</li>
+        <li><strong>Растр.</strong> Якщо є локальний растр, укажіть шлях до нього. Схему можна формувати й без растра.</li>
+        <li><strong>Шари, параметри й підпис.</strong> За потреби задайте ідентифікатори шарів і параметрів типових об’єктів та зміщення підпису станції по X і Y. Тип ліній і розміри підписів можна змінити безпосередньо в DMT-шаблоні.</li>
+      </ul>
+      <figure>
+        <img src="image/46841538.jpg" alt="Команди завантаження растрів у меню Digitals" loading="lazy" decoding="async">
+        <figcaption>Меню завантаження растрів у версії Digitals з оригінальної статті.</figcaption>
+      </figure>
+      <p><a href="image/83286399.png"><img src="image/s83286399.jpg" alt="Приклад розміщення підпису станції GNSS на схемі" loading="lazy" decoding="async"></a></p>
+
+      <h2 id="files">Довідники</h2>
+      <p>У кореневій папці Digitals мають бути <code>RTKList.txt</code> зі списком перманентних станцій GNSS і <code>DGMList.txt</code> зі списком пунктів ДГМ.</p>
+
+      <h2 id="contacts">Придбання й підтримка</h2>
+      <p>У публікації 2018 року зазначено ціну 300 грн. Актуальну вартість можна уточнити у автора за адресою <a href="mailto:fendak@ukr.net">fendak@ukr.net</a>.</p>
+      <p><a href="https://digitals.at.ua/blog/zvit_gnss_kontrol_diferencijnogo_polja/2018-12-09-33">Оригінальна стаття та обговорення</a></p>
+    </article>
+    <div class="digitals-community" data-digitals-community></div>
+  </main>
+</body>
+</html>
