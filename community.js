@@ -8,6 +8,7 @@ const titles = {
   'scrDoc/WhatNew503.html': 'Документація 5.03',
   'scrDoc/WhatNew504.html': 'Документація 5.04',
   'scrDoc/WhatNew505.html': 'Документація 5.05',
+  'scrDGM/': 'Схема прив’язки до пунктів ДГМ',
   'scrRTK/': 'Шаблони для звіту з RTK',
   'scrRTK/WhatNew.html': 'Що нового у скрипті RTK',
   'scrRTK/requisites.html': 'Реквізити в DMT-шаблонах',
