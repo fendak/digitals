@@ -1,29 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="uk">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Digitals</title>
-  <link rel="stylesheet" href="./style.css">
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 40px;
-      padding: 42px 0 0;
-      display: block;
-      background: #f9f9f9;
-      color: #333;
-    }
-    h1 {
-      color: #0056b3;
-    }
-  </style>
-  <link rel="stylesheet" href="./community.css">
-  <script type="module" src="./community.js"></script>
+  <meta name="description" content="Можливості Digitals для геодезії, картографії та землеустрою. Скрипти й зразки документації для GNSS, тахеометра та комбінованого знімання.">
+  <title>Digitals — геодезія, картографія та землеустрій</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="scrRTK/article.css">
+  <link rel="stylesheet" href="community.css">
+  <script type="module" src="community.js"></script>
 </head>
 <body>
-  <h1>Digitals</h1>
-  <nav aria-label="Розділи сайту"><a href="scrRTK/">РТК — шаблони для звіту</a> · <a href="scrRTK/WhatNew.html">Що нового?</a> · <a href="scrDGM/">ДГМ</a> · <a href="comments.html">Коментарі</a></nav>
-  <div class="digitals-community" data-digitals-community></div>
+  <main class="container rtk-article">
+    <header>
+      <h1>Digitals</h1>
+      <p class="lede">Програмний комплекс для геодезії, картографії, землеустрою та підготовки містобудівних карт.</p>
+      <p>У Digitals можна опрацювати польові вимірювання, побудувати план, перевірити геометрію та підготувати кадастровий XML, модель рельєфу або комплект графічних і текстових матеріалів.</p>
+    </header>
+    <nav class="contents" aria-label="Зміст головної сторінки">
+      <a href="#capabilities">Можливості Digitals</a> · <a href="#documentation">Документація</a> · <a href="#examples">Зразки PDF</a> · <a href="comments.html">Коментарі</a>
+    </nav>
+
+    <section aria-labelledby="capabilities">
+      <h2 id="capabilities">Можливості Digitals</h2>
+      <ul>
+        <li><strong>Польові вимірювання.</strong> Модуль Geodesy імпортує файли електронних тахеометрів або приймає ручне введення з польового журналу. Він допомагає врівноважити теодолітні ходи й передати координати пікетів на карту. Програма підтримує перерахунок координат між СК-63, УСК-2000 та місцевими системами МСК.</li>
+        <li><strong>Топографічні плани й тематичні карти.</strong> Векторний редактор дає змогу вести об’єкти за шарами, додавати підписи, таблиці й умовні знаки, заповнювати атрибути за формами й перевіряти топологію контурів.</li>
+        <li><strong>Землеустрій.</strong> Визначайте межі й площі, створюйте кадастрові плани та каталоги координат. XMLChecker перевіряє геометрію й атрибути кадастрового XML та перетворює In4 на XML. Reports формує таблиці й текстові документи за шаблонами.</li>
+        <li><strong>Растри, рельєф і 3D.</strong> Professional працює з ортофотопланами, GeoTIFF, растрами із прив’язкою й підкладками WMS/WMTS. Topotracer допомагає оцифровувати скани. За висотними точками можна побудувати рельєф і горизонталі, переглянути поверхню в 3D та обчислити об’єми.</li>
+        <li><strong>Обмін даними та автоматизація.</strong> Власний формат карт — DMF. Серед форматів обміну — DXF/DWG, Shapefile, MID/MIF, DGN, GeoJSON, In4 і XML. У Professional спільні карти можна зберігати в PostgreSQL або Microsoft SQL Server. Формули, кнопки й <a href="https://digitals.at.ua/index/sistemni_funkciji/0-5">скриптові функції</a> допомагають автоматизувати повторювані операції.</li>
+      </ul>
+      <p><strong>Standard</strong> охоплює базове векторне редагування, обмін файлами, перерахунок координат, моделювання рельєфу, розрахунки й друк. <strong>Professional</strong> додає роботу з растрами, картографічними сервісами й SQL-серверами. Для стереоскопічного опрацювання аерознімків і створення ортофотопланів доступна конфігурація Delta/Digitals.</p>
+      <p><a href="https://vinmap.net/index.php?act=ind">Можливості на сайті розробника</a> · <a href="https://www.vinmap.net/?act=orderform">Замовити Digitals</a> · <a href="https://www.geosystema.net/digitals-setup.exe">Завантажити демоверсію</a></p>
+    </section>
+
+    <section aria-labelledby="documentation">
+      <h2 id="documentation">Документація із землеустрою</h2>
+      <p><a href="scrDoc/">Модуль «Документація»</a> формує основний комплект із файлів XML. Залежно від виду робіт він підставляє дані в текстові та графічні шаблони, зокрема пояснювальну записку, кадастровий план і перелік обмежень. Матеріали геодезичних вишукувань додають скрипти для відповідного способу знімання.</p>
+      <p><a href="scrDoc/#folders">Склад комплекту й шаблони</a> · <a href="scrDoc/split-merge.html">Поділ і об’єднання ділянок</a> · <a href="scrDoc/WhatNew.html">Що нового в модулі</a></p>
+
+      <h3>GNSS у режимі RTK</h3>
+      <ul>
+        <li><a href="scrField/">Контроль диференційного поля</a> формує відомість перевірки координатних поправок.</li>
+        <li><a href="scrRTK/">Шаблони звіту RTK</a> формують схему GNSS-спостережень, польовий журнал, відомість координат і точності та відомість обчислення площі.</li>
+        <li><a href="scrDGM/">Схема прив’язки до ДГМ</a> показує прив’язку поворотних точок межі до геодезичних пунктів.</li>
+        <li>Для проєктів зі зміни угідь можна додати <a href="https://digitals.at.ua/blog/skhema_perenesennja_v_naturu_gps/2017-01-07-20">схему перенесення в натуру меж угідь та обмежень</a>.</li>
+      </ul>
+      <p><a href="https://www.youtube.com/watch?v=MrspZkZLIvY">Відео формування комплекту для RTK</a></p>
+
+      <h3>Тахеометр або теодоліт</h3>
+      <p><a href="https://digitals.at.ua/blog/panel_instrumentiv_dlja_teodolita_takheometra/2018-07-12-30">Панель інструментів для теодоліта й тахеометра</a> формує схему планової основи, відомості врівноваження та обчислення координат, абрис і журнал лінійно-кутових спостережень. Для площі є <a href="https://digitals.at.ua/blog/vidomist_virakhuvannja_ploshhi_ta_katalog_koordinat/2017-01-20-21">окрема відомість обчислення площі</a>.</p>
+
+      <h3>Комбіноване знімання</h3>
+      <p>Коли контур і точки планової основи знімають GNSS, а будівлі — тахеометром, матеріали RTK доповнює <a href="https://digitals.at.ua/blog/panel_instrumentiv_dlja_teodolita_sproshhena_versija/2018-09-02-31">спрощена панель для теодоліта</a>. Вона формує польовий абрис, журнал лінійно-кутових спостережень і відомість координат без врівноваження теодолітного ходу.</p>
+
+      <h3>Межові знаки й винесення в натуру</h3>
+      <p>Модуль формує <a href="scrDoc/020.pdf#page=37">відомість про встановлені межові знаки</a>. Для докладнішого опису проєктних знаків доступна <a href="https://digitals.at.ua/blog/vidomist_pro_vstanovleni_mezhovi_znaki/2021-09-28-37">розширена відомість</a>. <a href="https://digitals.at.ua/blog/akt_prijomu_peredachi_spisok_ta_kroki_mezhovikh_znakiv_versija_4/2021-02-19-36">Окремий скрипт</a> також формує акт, список, схему прив’язки й кроки. Схеми винесення можна створювати <a href="https://digitals.at.ua/blog/skhema_perenesennja_v_naturu_gps/2017-01-07-20">за даними GPS</a> або <a href="https://digitals.at.ua/blog/skhema_perenesennja_v_naturu_teodolitom_onovlena/2018-09-09-32">за даними теодоліта</a>.</p>
+    </section>
+
+    <section aria-labelledby="examples">
+      <h2 id="examples">Зразки комплектів у PDF</h2>
+      <ul>
+        <li><a href="scrDoc/004.pdf#page=1">004 — проєкт відведення</a></li>
+        <li><a href="scrDoc/006.pdf#page=1">006 — технічна документація</a></li>
+        <li><a href="scrDoc/008.pdf#page=1">008 — поділ або об’єднання ділянок</a></li>
+        <li><a href="scrDoc/015.pdf#page=1">015 — зміна цільового призначення</a></li>
+        <li><a href="scrDoc/020.pdf#page=1">020 — інвентаризація земель</a></li>
+        <li><a href="scrDoc/025.pdf#page=1">025 — зміна угідь</a></li>
+      </ul>
+      <p><a href="scrDoc/#pdf">Шаблони й додаткові зразки в розділі «Документація»</a></p>
+    </section>
+    <div class="digitals-community" data-digitals-community></div>
+  </main>
 </body>
 </html>
