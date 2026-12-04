@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Як підготувати файли XML та сформувати документацію щодо поділу або об’єднання земельних ділянок у Digitals.">
+  <title>Формування документації щодо поділу чи об’єднання земельних ділянок | Digitals</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../scrRTK/article.css">
+  <link rel="stylesheet" href="../community.css">
+  <script type="module" src="../community.js"></script>
+</head>
+<body>
+  <main class="container rtk-article">
+    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="./">Документація</a> · <a href="split-merge.html" aria-current="page">Поділ і об’єднання</a></nav>
+    <article>
+      <header>
+        <h1>Формування документації щодо поділу чи об’єднання земельних ділянок</h1>
+        <p class="lede">Порядок роботи з файлами XML у модулі «Документація» для виду документації 008.</p>
+      </header>
+
+      <h2>1. Розташуйте файли XML у потрібному порядку</h2>
+      <ul>
+        <li><strong>Поділ.</strong> Відкрийте загальний файл ділянки до поділу ліворуч. Праворуч відкрийте обмінники ділянок, отриманих після поділу, і активуйте першу вкладку з них.</li>
+        <li><strong>Об’єднання.</strong> Ліворуч відкрийте загальний файл ділянки, отриманої після об’єднання. Праворуч відкрийте обмінники ділянок, що існували до об’єднання, і активуйте першу вкладку з них.</li>
+      </ul>
+      <p><a href="image/split-merge/50989587.png"><img src="image/split-merge/s50989587.jpg" alt="Порядок вкладок із загальним файлом і обмінниками окремих ділянок" decoding="async"></a></p>
+      <p>Скрипт обробляє активну вкладку та вкладки праворуч. Загальний файл, розташований ліворуч, він розпізнає за площею, порівнюючи її із сумою площ окремих ділянок. Якщо загальний файл закритий, скрипт запропонує відкрити його під час формування.</p>
+
+      <h2>2. Запустіть модуль «Документація»</h2>
+      <p>Виберіть вид документації <strong>008</strong>. Для нього модуль автоматично вибирає режим звіту <strong>Груповий</strong>.</p>
+      <p><a href="image/split-merge/55983167.png"><img src="image/split-merge/s55983167.jpg" alt="Вид документації 008 і груповий режим у вікні Digitals" loading="lazy" decoding="async"></a></p>
+
+      <h2>3. Виберіть підвид документації</h2>
+      <p>У наступному вікні виберіть поділ або об’єднання. Модуль сформує комплект документації зі схемою розподілу чи об’єднання.</p>
+      <p><img src="image/split-merge/35199527.png" alt="Вікно вибору між поділом і об’єднанням" loading="lazy" decoding="async"></p>
+      <p><a href="image/split-merge/08710674.png"><img src="image/split-merge/s08710674.jpg" alt="Готова схема земельних ділянок у Digitals" loading="lazy" decoding="async"></a></p>
+
+      <h2>Зразок і відео</h2>
+      <ul>
+        <li><a href="008.pdf#page=1">Повний комплект документації 008 (PDF)</a></li>
+        <li><a href="008.pdf#page=19">Схема розподілу, сторінка 19 (PDF)</a></li>
+        <li><a href="https://youtu.be/gZtDBPxT36Q">Відео про формування документації щодо поділу та об’єднання</a></li>
+      </ul>
+    </article>
+    <div class="digitals-community" data-digitals-community></div>
+  </main>
+</body>
+</html>
