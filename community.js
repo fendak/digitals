@@ -3,6 +3,7 @@ const siteKey = '0x4AAAAAAGXjhenbKlfW0Oj1';
 const siteRoot = new URL('./', import.meta.url);
 const titles = {
   'scrDoc/WhatNew.html': 'Документація 5.0',
+  'scrDoc/': 'Модуль «Документація»',
   'scrDoc/WhatNew501.html': 'Документація 5.01',
   'scrDoc/WhatNew502.html': 'Документація 5.02',
   'scrDoc/WhatNew503.html': 'Документація 5.03',
