@@ -15,6 +15,7 @@ const titles = {
   'scrRTK/': 'Шаблони для звіту з RTK',
   'scrRTK/WhatNew.html': 'Що нового у скрипті RTK',
   'scrRTK/requisites.html': 'Реквізити в DMT-шаблонах',
+  'scrXML/': 'Скрипт-модуль «XML»',
   'scrXML/WhatNew.html': 'Оновлення модуля XML'
 };
 const path = location.pathname.slice(siteRoot.pathname.length);
