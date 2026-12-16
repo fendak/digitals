@@ -152,26 +152,42 @@
 
 <p>Перші 4 колонки обов&#39;язково <strong>Номер точки КоординатаХ КоординатаУ КоординатаZ</strong>. Дальше - в будь якому порядку, залежно від налаштувань експорту із приладу GPS.</p>
 
-<h2 id="export">Експорт точок із SurvX 4.0</h2><p>Розглянемо, як налаштувати експорт точок з приладу&nbsp;на прикладі програми SurvX 4.0.<br />
-Для початку в&nbsp;проекті вибираємо <strong>Експорт файлів</strong> &mdash;&nbsp;з&#39;являється таке вікно:<br />
-<img src="image/6.png" alt="Вікно експорту файлів SurvX" loading="lazy" decoding="async"><br />
-де вибираємо <strong><em>Format Manager (Управління форматами файлів)</em></strong>.<br />
-В наступному вікні вибираємо <strong><em>New (Новий)</em></strong>&nbsp;або <strong><em>Edit (Редагувати наявний)</em></strong>:<br />
-<img src="image/8.png" alt="Керування форматами експорту SurvX" loading="lazy" decoding="async"><br />
-Далі появиться таке вікно:<br />
-<img src="image/7.png" alt="Налаштування формату експорту SurvX" loading="lazy" decoding="async"><br />
-Тут вводимо назву формату (н-д, <strong>ScriptDigitals</strong>), символ розмежування колонок з даними (рекомендується <strong>Space</strong> (тобто, пробіл), але скрипт підримує і коми), формат (можна <strong>dat</strong> чи <strong>txt</strong>). Вгорі, де опис формату, бачимо набір колонок з даними ([Point Name - Назва точки][Norting - Північне зміщення][Eastinf - Східне зміщення]...). Якщо в правій частині вікна вибрати пункт і натиснути кнопку <strong><em>Add (Додати)</em></strong>&nbsp;&mdash; відповідний пункт буде додано вгорі, а якщо <em><strong>Delete (Видалити)</strong></em>&nbsp;&mdash; видалений. Таким чином треба знайти і додати всі пункти, які нас цікавлять згідно цього вікна налаштувань:<br />
-<img src="image/3.png" alt="Налаштування колонок файлу пікетів" loading="lazy" decoding="async"><br />
-Дані пункти в різних програмах можуть називатися по-різному. Тому, щоб точно знати, що вибрали саме ті дані, які потрібно для скрипту, експортуйте один файл і подивіться, чи відповідає його структура такій послідовності:<br />
-<img src="image/9.png" alt="Приклад порядку колонок у файлі експорту" loading="lazy" decoding="async"><br />
-Тут відповідні колонки (які чере пробіл) мають відповідати колонкам, що вище на зобарженні.<br />
-Можна і навпаки &mdash; експорт налаштувати по-своєму, а вже в скрипті змінити номери колонок.</p>
+<h2 id="export">Експорт точок із SurvX 4.0</h2>
+<p>У проєкті SurvX виберіть <strong>Експорт файлів</strong>, відкрийте <strong>Format Manager</strong> і натисніть <strong>New</strong> або <strong>Edit</strong>.</p>
+<div class="survx-screenshots">
+  <figure>
+    <a href="image/6.png"><img src="image/6.png" alt="Вікно експорту файлів SurvX" loading="lazy" decoding="async"></a>
+    <figcaption>Експорт файлів</figcaption>
+  </figure>
+  <figure>
+    <a href="image/8.png"><img src="image/8.png" alt="Керування форматами експорту SurvX" loading="lazy" decoding="async"></a>
+    <figcaption>Керування форматами</figcaption>
+  </figure>
+</div>
 
-<p>І останнє вікно налаштувань дозволяє змінити <strong>ID параметрів з відповідними даними </strong>(бажано не змінювати):</p>
+<p>Уведіть назву формату, наприклад <strong>ScriptDigitals</strong>, і виберіть <strong>DAT</strong> або <strong>TXT</strong>. Для розділення колонок можна використовувати пробіл або кому. Кнопки <strong>Add</strong> і <strong>Delete</strong> додають або вилучають поля зі списку експорту. Зіставте вибрані поля з колонками, зазначеними в налаштуваннях скрипту.</p>
+<div class="survx-screenshots">
+  <figure>
+    <a href="image/7.png"><img src="image/7.png" alt="Налаштування формату експорту SurvX" loading="lazy" decoding="async"></a>
+    <figcaption>Формат експорту в SurvX</figcaption>
+  </figure>
+  <figure>
+    <a href="image/3.png"><img src="image/3.png" alt="Налаштування колонок файлу пікетів" loading="lazy" decoding="async"></a>
+    <figcaption>Колонки файлу пікетів у Digitals</figcaption>
+  </figure>
+</div>
 
-<p><img src="image/4.png" alt="Ідентифікатори параметрів точок" loading="lazy" decoding="async"></p>
-
-<p>Змінювати ці id може знадобитися у&nbsp;випадку, коли у Вас вже є карта із&nbsp;готовими&nbsp;точками GPS-зйомки із заповненими даними про СКВ, кількість супутників тощо і вони записані в інших парамтерах.</p>
+<p>Експортуйте один файл і перевірте порядок колонок. За потреби змініть порядок полів у SurvX або номери колонок у скрипті. Ідентифікатори параметрів варто змінювати лише тоді, коли дані про СКВ, кількість супутників тощо вже записані в інших параметрах точок на карті.</p>
+<div class="survx-screenshots">
+  <figure>
+    <a href="image/9.png"><img src="image/9.png" alt="Приклад порядку колонок у файлі експорту" loading="lazy" decoding="async"></a>
+    <figcaption>Приклад експортованого файлу</figcaption>
+  </figure>
+  <figure>
+    <a href="image/4.png"><img src="image/4.png" alt="Ідентифікатори параметрів точок" loading="lazy" decoding="async"></a>
+    <figcaption>Ідентифікатори параметрів точок</figcaption>
+  </figure>
+</div>
 
 <p><strong>Додатково:</strong></p>
 
