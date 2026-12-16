@@ -272,8 +272,11 @@ async function addSharedMenu() {
     // The page's existing navigation remains available.
   }
 }
-if (host && (!page || page === 'comments.html' || Object.hasOwn(titles, page))) {
+const hasCommunity = host && (!page || page === 'comments.html' || Object.hasOwn(titles, page));
+if (hasCommunity || document.querySelector('[data-digitals-menu]')) {
   addSharedMenu();
+}
+if (hasCommunity) {
   const footerContainer = host.parentElement;
   const sectionNav = footerContainer.querySelector('nav[aria-label="Навігація розділу"]');
   if (sectionNav) {
