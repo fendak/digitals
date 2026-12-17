@@ -1,29 +1,27 @@
 <div class="menu-wrapper">
-  <div class="menu-button">☰ Меню</div>
+  <details class="menu-toggle"><summary class="menu-button">☰ Меню</summary></details>
 
-  <div class="dropdown">
+  <nav class="dropdown" aria-label="Головне меню">
     <a href="/digitals/">
       Головна
       <div class="preview"><img src="https://fendak.github.io/digitals/preview/home.png" alt=""></div>
     </a>
 
-    <a href="/digitals/scrDoc/">
-      Модуль "Документація"
-      <div class="preview"><img src="https://fendak.github.io/digitals/preview/doc.png" alt=""></div>
-    </a>
-    
-    <a href="https://fendak.github.io/digitals/scrDoc/WhatNew.html" class="sub-item">
-      Що нового?
-    </a>
+    <div class="menu-group">
+      <a href="/digitals/scrDoc/">Модуль «Документація»</a>
+      <details class="submenu-toggle"><summary aria-label="Що нового? Модуль «Документація»" aria-controls="updates-scrDoc">⌄</summary></details>
+      <div class="menu-flyout" id="updates-scrDoc">
+        <a href="/digitals/scrDoc/WhatNew.html"><img src="https://fendak.github.io/digitals/preview/doc.png" alt=""><span>Що нового?</span></a>
+      </div>
+    </div>
 
-    <a href="/digitals/scrRTK/">
-      РТК
-      <div class="preview"><img src="https://fendak.github.io/digitals/preview/rtk.png" alt=""></div>
-    </a>
-	
-	<a href="https://fendak.github.io/digitals/scrRTK/WhatNew.html" class="sub-item">
-      Що нового?
-    </a>
+    <div class="menu-group">
+      <a href="/digitals/scrRTK/">РТК</a>
+      <details class="submenu-toggle"><summary aria-label="Що нового? РТК" aria-controls="updates-scrRTK">⌄</summary></details>
+      <div class="menu-flyout" id="updates-scrRTK">
+        <a href="/digitals/scrRTK/WhatNew.html"><img src="https://fendak.github.io/digitals/preview/rtk.png" alt=""><span>Що нового?</span></a>
+      </div>
+    </div>
 
     <a href="/digitals/scrDGM/">
       ДГМ
@@ -45,18 +43,17 @@
       <div class="preview"><img src="/digitals/scrPhotoBoundaries/image/93652501.jpg" alt=""></div>
     </a>
 
-    <a href="/digitals/scrXML/">
-      Модуль "XML"
-      <div class="preview"><img src="https://fendak.github.io/digitals/preview/xml.png" alt=""></div>
-    </a>
-
-    <a href="https://fendak.github.io/digitals/scrXML/WhatNew.html" class="sub-item">
-      Що нового?
-    </a>
+    <div class="menu-group">
+      <a href="/digitals/scrXML/">Модуль «XML»</a>
+      <details class="submenu-toggle"><summary aria-label="Що нового? Модуль «XML»" aria-controls="updates-scrXML">⌄</summary></details>
+      <div class="menu-flyout" id="updates-scrXML">
+        <a href="/digitals/scrXML/WhatNew.html"><img src="https://fendak.github.io/digitals/preview/xml.png" alt=""><span>Що нового?</span></a>
+      </div>
+    </div>
     <a href="/digitals/scrFrames/">
       Набір рамок
       <div class="preview"><img src="/digitals/scrFrames/image/toolbar.png" alt=""></div>
     </a>
     <a href="/digitals/comments.html">Коментарі</a>
-  </div>
+  </nav>
 </div>
