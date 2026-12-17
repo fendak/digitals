@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Як заповнити довідники ПІБ і посад представників громади для акта та відомостей про межові знаки.">
+  <title>Довідники ОТГ у Digitals | Digitals</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../scrRTK/article.css">
+  <script type="module" src="../community.js"></script>
+</head>
+<body data-digitals-menu>
+  <main class="container rtk-article">
+    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="./">Скрипт «Акт»</a></nav>
+    <article>
+      <header>
+        <h1>Довідники ОТГ у Digitals</h1>
+        <p class="lede">Налаштуйте, чиї ПІБ, посади й рядки для підпису підтягуватимуться в Акт і відомості про встановлені межові знаки.</p>
+      </header>
+      <section>
+        <h2>Де редагувати записи</h2>
+        <p>Відкрийте текстові файли в папці <code>Digitals\Lists</code>. Скрипт шукає запис за кодом КОАТУУ. У кожному рядку після коду натисніть <kbd>Tab</kbd> один раз і введіть ПІБ або назву посади. Код зберігайте як текст разом із початковими нулями, якщо вони є.</p>
+        <table>
+          <thead><tr><th scope="col">Представник</th><th scope="col">Довідник ПІБ</th><th scope="col">Довідник назви посади</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Голова</th><td><code>SpHoliv</code></td><td><code>SpPosadHol</code></td></tr>
+            <tr><th scope="row">Староста</th><td><code>SpStarost</code></td><td><code>SpPosadStar</code></td></tr>
+            <tr><th scope="row">Землевпорядник</th><td><code>SpZemlevp</code></td><td><code>SpPosadZem</code></td></tr>
+          </tbody>
+        </table>
+        <p>Довідники посад заповнюйте для записів, де потрібна особлива назва. За відсутності такої назви шаблон використовує «Голова», «Староста» або «Землевпорядник».</p>
+      </section>
+      <section>
+        <h2>Як керувати рядком для підпису</h2>
+        <ul>
+          <li><strong>Показати посаду, ПІБ і риску для підпису.</strong> Запишіть код, <kbd>Tab</kbd> і ПІБ.</li>
+          <li><strong>Залишити посаду й місце для підпису без ПІБ.</strong> Після <kbd>Tab</kbd> поставте один звичайний пробіл. Під час збереження редактор має зберегти кінцевий пробіл.</li>
+          <li><strong>Прибрати весь рядок представника.</strong> Видаліть запис для цього коду або залиште значення повністю порожнім, без пробілу.</li>
+        </ul>
+        <p>Наприклад, для умовного коду <code>4621288200</code> у <code>SpZemlevp</code> запишіть <code>4621288200</code> → <kbd>Tab</kbd> → один пробіл. У <code>SpPosadZem</code> для того самого коду запишіть <code>4621288200</code> → <kbd>Tab</kbd> → <code>Інспектор із земельних питань</code>. У документі буде назва посади та місце для підпису без ПІБ.</p>
+      <figure><img src="image/47142010.jpg" alt="Вигляд блока підписів у сформованому документі" loading="lazy"><figcaption>Вигляд блока підписів у сформованому документі</figcaption></figure>
+        <p>Після збереження довідників перезапустіть Digitals, повторно сформуйте документ і перевірте підписи. В Акті рядки представників зсуваються вгору, коли один із них відсутній.</p>
+      </section>
+      <p><a href="./">Скрипт «Акт»</a> · <a href="../scrBoundaries/">Відомість про межові знаки</a> · <a href="../scrPhotoBoundaries/">Фотовідомість про межові знаки</a></p>
+    </article>
+  </main>
+</body>
+</html>
