@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Як встановити модуль «Документація» для Digitals, заповнити дані виконавця, налаштувати РТК та встановити шрифти для шаблонів.">
+  <title>Стартові налаштування модуля «Документація» | Digitals</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../scrRTK/article.css">
+  <link rel="stylesheet" href="../community.css">
+  <script type="module" src="../community.js"></script>
+  <style>
+    .setup-guide { width: min(1120px, calc(100% - 24px)); }
+    .setup-guide p, .setup-guide li { max-width: 78ch; }
+    .setup-guide figure { margin: 1rem 0 1.75rem; }
+    .setup-guide figcaption { margin-top: .5rem; }
+    .setup-guide .setup-window {
+      display: block;
+      width: min(100%, var(--screenshot-width));
+    }
+    .setup-guide .setup-window img { display: block; width: 100%; }
+    .setup-guide .settings-icon { width: 92px; }
+  </style>
+</head>
+<body>
+  <main class="container rtk-article setup-guide">
+    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="./">Документація</a></nav>
+    <article>
+      <header>
+        <h1>Стартові налаштування модуля «Документація»</h1>
+        <p class="lede">Після встановлення модуля один раз заповніть дані виконавця. Digitals підставлятиме їх у титульну сторінку, пояснювальну записку, завдання, кадастровий план та інші шаблони.</p>
+      </header>
+
+      <h2>Встановіть модуль</h2>
+      <ol>
+        <li>Закрийте Digitals.</li>
+        <li>У WinRAR або іншому архіваторі відкрийте кожен отриманий архів і виберіть <strong>«Видобути у…»</strong>. Вкажіть папку, де встановлено Digitals.</li>
+        <li>Якщо архіватор запитає про об’єднання папок або заміну файлів модуля, підтвердьте й запустіть Digitals.</li>
+      </ol>
+
+      <h2>Відкрийте налаштування модуля</h2>
+      <p>На панелі «Документація» натисніть першу кнопку із шестірнею. В останньому полі <strong>«Відкрити інфу про виконавця робіт?»</strong> виберіть <strong>«так»</strong> і натисніть <strong>OK</strong>.</p>
+      <p><img class="settings-icon" src="image/1.jpg" alt="Перша кнопка модуля відкриває налаштування" width="92" height="57"></p>
+      <figure>
+        <a class="setup-window" style="--screenshot-width: 700px" href="image/start-settings/settings-main.png"><img src="image/start-settings/settings-main.png" width="552" height="674" alt="Налаштування модуля 5.06, опція відкриття інформації про виконавця робіт увімкнена" decoding="async"></a>
+        <figcaption>Натисніть зображення, щоб відкрити оригінал.</figcaption>
+      </figure>
+      <p>У цьому ж вікні можна увімкнути шаблони Word і вказати другу систему координат для кадастрового плану. Провінцію агрогруп ґрунтів можна вибрати пізніше. Вона потрібна для шаблонів проєктів зі зміни угідь. <a href="./#settings">Докладніше про параметри модуля</a>.</p>
+
+      <h2>Заповніть дані виконавця та реквізити</h2>
+      <p>У першому вікні вкажіть назву й адресу організації, ПІБ керівника та виконавців і потрібні підписи. Щоб перейти до реквізитів, у полі <strong>«Відкрити наступні налаштування?»</strong> виберіть <strong>«так»</strong>.</p>
+      <figure>
+        <a class="setup-window" style="--screenshot-width: 1000px" href="image/start-settings/executor-details.png"><img src="image/start-settings/executor-details.png" width="829" height="524" alt="Вікно з назвою організації, адресою, даними керівника та виконавців" loading="lazy" decoding="async"></a>
+      </figure>
+      <p>У наступному вікні заповніть дані про сертифікати, прилади, оператора РТК, договір і банківські реквізити. Якщо певних даних немає, залиште відповідні поля порожніми.</p>
+      <figure>
+        <a class="setup-window" style="--screenshot-width: 1050px" href="image/start-settings/executor-settings.png"><img src="image/start-settings/executor-settings.png" width="979" height="615" alt="Реквізити розробника, сертифікати, обладнання, оператор РТК та дані договору" loading="lazy" decoding="async"></a>
+      </figure>
+      <p>Готові шаблони є для <strong>ZAKPos</strong>, <strong>Систем Солюшнс</strong>, <strong>Київстар</strong> та <strong>IVI-net</strong>. Шаблони для Систем Солюшнс, Київстар та IVI-net лежать в однойменних підпапках відповідних папок <code>Docxxx</code>. Для іншого оператора внесіть його дані у відповідні сторінки шаблону. Реквізити можна знайти в договорі або в кабінеті постачальника РТК.</p>
+
+      <h2>Опишіть матеріально-технічну базу</h2>
+      <p>В останньому вікні відредагуйте опис обладнання, транспорту та програмного забезпечення вашої організації або ФОП. Модуль підставить цей текст у пояснювальну записку.</p>
+      <figure>
+        <a class="setup-window" style="--screenshot-width: 680px" href="image/start-settings/equipment.png"><img src="image/start-settings/equipment.png" width="469" height="264" alt="Вікно опису матеріально-технічної бази виконавця" loading="lazy" decoding="async"></a>
+      </figure>
+
+      <h2>Перевірте шрифти для шаблонів</h2>
+      <p>Для кадастрового плану та відомості про встановлені межові знаки потрібні шрифти <a href="https://www.ukrfonts.com/info/index.php?v=20&amp;id=179">ISOCPEUR</a> і <a href="https://www.ukrfonts.com/info/index.php?v=20&amp;id=373">GOST type A</a>. Для підписів угідь використовується <strong>P‑131</strong>, який є у папці <code>Digitals/Fonts</code>. Якщо цих шрифтів немає у Windows, установіть їх і перезапустіть Digitals.</p>
+    </article>
+    <div class="digitals-community" data-digitals-community></div>
+  </main>
+</body>
+</html>
