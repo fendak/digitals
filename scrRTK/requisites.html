@@ -3,48 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Редагування реквізитів виконавця робіт у DMT-шаблонах | Digitals</title>
+  <meta name="description" content="Де в Digitals налаштувати реквізити виконавців і як змінити написи в шаблонах DMT.">
+  <title>Реквізити виконавців у шаблонах DMT | Digitals</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="stylesheet" href="article.css">
   <link rel="stylesheet" href="../community.css">
   <script type="module" src="../community.js"></script>
 </head>
-<body>
+<body data-digitals-menu>
   <main class="container rtk-article">
-    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="./">РТК</a> · <a href="WhatNew.html">Що нового?</a></nav>
-    <article><h1>Редагування реквізитів виконавця робіт у DMT-шаблонах</h1><p>Щоб замінити реквізити виконавця робіт&nbsp;на свої, потрібно в папці Digitals знайти та запустити утиліту <strong>LEdit</strong>&nbsp;<img src="image/89650262.png" alt="Ілюстрація до матеріалу" loading="lazy" decoding="async"> та перейти на закладку <strong>Ваші реквізити</strong>. Утиліта запускається через меню <strong>Сервіс-Документи-Текстові константи</strong>.</p>
+    <nav aria-label="Навігація розділу"><a href="../">Digitals</a> · <a href="../scrDoc/">Модуль «Документація»</a></nav>
+    <article>
+      <h1>Реквізити виконавців у шаблонах DMT</h1>
+      <p class="lede"><strong>Якщо встановлено модуль «Документація», скрипти беруть реквізити виконавців із його єдиних налаштувань.</strong> Вони мають пріоритет над текстовими константами Digitals. Щоб оновити реквізити у звітах, внесіть зміни в налаштуваннях модуля.</p>
+      <nav class="contents" aria-label="Зміст статті">
+        <a href="#module">Модуль «Документація»</a> · <a href="#constants">Текстові константи</a> · <a href="#template">Редагування шаблону</a>
+      </nav>
 
-<p><img src="image/66895780.jpg" alt="Ілюстрація до матеріалу" loading="lazy" decoding="async"></p>
+      <section id="module">
+        <h2>Налаштування в модулі «Документація»</h2>
+        <p>У налаштуваннях модуля можна також задати написи біля підписів. У шаблонах за них відповідають такі змінні:</p>
+        <table>
+          <thead><tr><th scope="col">Змінна</th><th scope="col">Напис у документі</th></tr></thead>
+          <tbody>
+            <tr><td><code>$TextKeriv</code></td><td>Керівник</td></tr>
+            <tr><td><code>$TextVykon</code></td><td>Виконав</td></tr>
+            <tr><td><code>$TextSklav</code></td><td>Склав</td></tr>
+            <tr><td><code>$TextPerev</code></td><td>Перевірив</td></tr>
+          </tbody>
+        </table>
+        <figure>
+          <a href="image/03.png"><img src="image/03.png" alt="Поля реквізитів виконавців у налаштуваннях модуля «Документація»" loading="lazy" decoding="async"></a>
+          <figcaption>Спільні налаштування виконавців у модулі «Документація».</figcaption>
+        </figure>
+      </section>
 
-<p>Дана утиліта редагує файл, який знаходиться в папці Templates Setup.ini. Файл, також, можна напряму відкрити блокнотом та відредагувати.</p>
+      <section id="constants">
+        <h2>Налаштування без модуля «Документація»</h2>
+        <ol>
+          <li>У Digitals відкрийте <strong>Сервіс → Документи → Текстові константи</strong>. Цю ж утиліту можна запустити з папки Digitals через <code>LEdit.exe</code>.</li>
+          <li>Перейдіть на вкладку <strong>Ваші реквізити</strong>, внесіть дані виконавців і збережіть їх.</li>
+          <li>Сформуйте звіт повторно й перевірте реквізити в документі.</li>
+        </ol>
+        <figure>
+          <a href="image/66895780.jpg"><img src="image/66895780.jpg" alt="Вкладка «Ваші реквізити» в утиліті текстових констант Digitals" loading="lazy" decoding="async"></a>
+          <figcaption>Вкладка «Ваші реквізити» в утиліті LEdit.</figcaption>
+        </figure>
+        <p>LEdit записує ці дані у файл <code>Digitals/Templates/Setup.ini</code>. За потреби його можна відкрити й відредагувати в Блокноті.</p>
+      </section>
 
-<p>Якщо у вас встановлено модуль &quot;Документація&quot; &mdash; то додатков нічого робити не треба, скрипт візьме налашутвання реквізитів виконавця з його налаштувань. У вікні налаштувань модуля &quot;Документація&quot;, зокрема, додатково є поля і відповідні змінні:&nbsp;<strong>$TextKeriv</strong>&nbsp;- напис для позначення керівника,&nbsp;<strong>$TextVykon</strong>&nbsp;- виконавця 1,&nbsp;<strong>$TextSklav</strong>&nbsp;- виконавця 2,&nbsp;<strong>$TextPerev</strong>&nbsp;- того, хто перевірив.<br />
-<img src="image/03.png" alt="Ілюстрація до матеріалу" loading="lazy" decoding="async"></p>
-
-<p>Але цього нема в налаштуваннях через <em>Сервіс - Текстові константи</em>.</p>
-
-<p>Без модуля &quot;Документація&quot; ці змінні в скрипті РТК автоматично&nbsp;приймають значення:<br />
-<em>Керівник<br />
-Виконав<br />
-Склав<br />
-Перевірив.</em></p>
-
-<p>Якщо потрібно їх змінити на щось інше (н-д. <em>Керівник</em> на <em>ФОП</em> чи <em>Виконав</em> на <em>Виконала</em>), то це можна зробити безпосередньо в шаблоні через редагування відповідного текстового напису&nbsp;(замість змінної просто пишемо <em>Виконала&nbsp;</em>тощо)<br />
-<br />
-Щоб відкрити той чи інший dmt-шаблон,&nbsp;після формування звіту по даному шаблоні перейдіть в меню <strong>Файл</strong>, де внизу можна побачити список останніх сформованих документів. При виборі відповідного документу із списку, відкриється одразу оригінал шаблону.</p>
-
-<p>Всі шаблони скрипту РТК знаходяться в корені папки Digitals і називаються:<br />
-<em>ш RTK схема.dmt<br />
-ш RTK схема А3.dmt<br />
-Ш RTK1.dmt<br />
-Ш RTK2.dmt<br />
-Ш RTK3.dmt<br />
-Ш RTK4.dmt</em></p>
-
-
-
-	 </article>
+      <section id="template">
+        <h2>Як змінити напис у конкретному шаблоні</h2>
+        <p>У РТК без модуля «Документація» для підписів використовуються типові написи з таблиці вище. Якщо в окремому шаблоні потрібно написати «ФОП» або «Виконала», відкрийте цей DMT і замініть відповідну змінну в текстовому написі на потрібний текст.</p>
+        <p>Після формування звіту відкрийте меню <strong>Файл</strong> і виберіть документ зі списку останніх сформованих. Digitals відкриє його вихідний шаблон. Шаблони РТК розташовані в корені папки Digitals:</p>
+        <ul>
+          <li>Схеми — <code>ш RTK схема.dmt</code> та <code>ш RTK схема А3.dmt</code>.</li>
+          <li>Звіти — <code>Ш RTK1.dmt</code>, <code>Ш RTK2.dmt</code>, <code>Ш RTK3.dmt</code> та <code>Ш RTK4.dmt</code>.</li>
+        </ul>
+      </section>
+      <p><a href="./">РТК</a> · <a href="../scrDGM/">ДГМ</a> · <a href="../scrField/">Диференційне поле</a> · <a href="../scrAkt/">Акт</a> · <a href="../scrBoundaries/">Відомість МЗ</a> · <a href="../scrPhotoBoundaries/">Фотовідомість</a></p>
+    </article>
     <div class="digitals-community" data-digitals-community></div>
-</main>
+  </main>
 </body>
 </html>

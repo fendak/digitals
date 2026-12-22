@@ -31,162 +31,144 @@ s { color: #c00000; }
 a { color: #0056b3; }
 a:hover { text-decoration: underline; }
 
-/* ===== Контейнер меню ===== */
+/* Site navigation */
 .menu-wrapper {
   position: fixed;
-  top: 20px;
-  left: 20px;
+  top: 16px;
+  left: 16px;
   z-index: 1000;
+  font: 500 15px/1.4 "Segoe UI", system-ui, sans-serif;
+  text-align: left;
 }
+
+.menu-wrapper summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.menu-wrapper summary::-webkit-details-marker { display: none; }
 
 .menu-button {
-  background: #0056b3;
+  width: max-content;
+  padding: 10px 15px;
+  border-radius: 10px;
+  background: #164877;
   color: white;
-  padding: 10px 16px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: background 0.3s ease;
+  font-weight: 650;
+  box-shadow: 0 3px 12px #15355535;
 }
 
-.menu-button:hover {
-  background: #003f85;
+.dropdown,
+.menu-flyout {
+  display: none;
+  padding: 5px;
+  border: 1px solid #dbe5ef;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 12px 30px #15355526;
 }
 
-/* ===== Випадаючий список ===== */
 .dropdown {
   position: absolute;
-  top: 42px;
-  left: 0;
-  background: white;
-  border-radius: 10px;
-  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-  opacity: 0;
-  transform: translateY(-10px);
-  pointer-events: none;
-  transition: all 0.25s ease;
-  transition-delay: 0.2s;
-  padding: 10px 0;
-  min-width: 260px;
+  inset: 100% auto auto 0;
+  width: min(19rem, calc(100vw - 46px));
 }
 
-.menu-wrapper:hover .dropdown {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-  transition-delay: 0s;
-}
+.menu-toggle[open] + .dropdown,
+.menu-group:has(.submenu-toggle[open]) .menu-flyout { display: block; }
 
-/* Невидимий міст для зручності мишки */
-.dropdown::before {
-  content: "";
-  position: absolute;
-  top: -20px; 
-  left: 0;
-  width: 100%;
-  height: 25px;
-  background: transparent;
-}
-
-/* ===== Пункти меню ===== */
 .dropdown a {
   position: relative;
   display: block;
-  padding: 10px 18px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: #183b59;
   text-decoration: none;
-  
-  color: #0056b3;        /* Синій колір */
-  font-weight: bold;     /* Жирний текст */
-  font-family: "Courier New", Courier, monospace; /* Схожий на технічний/креслярський */
-  
-  font-size: 15px;
-  transition: all 0.2s ease;
-  border-bottom: 1px solid #f0f0f0;
+  overflow-wrap: anywhere;
 }
 
-.dropdown a:last-child {
-  border-bottom: none;
+.dropdown a:hover,
+.dropdown a:focus-visible,
+.submenu-toggle summary:hover,
+.submenu-toggle summary:focus-visible {
+  color: #124c85;
+  background: #eaf3ff;
 }
 
-/* Ефект наведення на пункт */
-.dropdown a:hover {
-  background: #f1f6ff;
-  border-left: 4px solid #0056b3;
-  padding-left: 14px; /* Текст трохи зміщується, звільняючи місце смужці */
-  text-decoration: none;
+.menu-wrapper :focus-visible {
+  outline: 2px solid #3578bd;
+  outline-offset: -2px;
 }
 
-/* ===== Підпункти (Оновлення) ===== */
-.dropdown a.sub-item {
-  font-size: 13px;
-  color: #777;
-  padding-top: 6px;
-  padding-bottom: 6px;
-  padding-left: 35px; /* Глибокий відступ для ієрархії */
-  background: #fafafa;
+.menu-group {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
 }
 
-.dropdown a.sub-item::before {
-  content: "└ ";
-  color: #ccc;
-  position: absolute;
-  left: 18px;
+.submenu-toggle summary {
+  display: grid;
+  height: 100%;
+  min-height: 38px;
+  place-items: center;
+  border-radius: 7px;
+  color: #315d83;
+  font-size: 20px;
 }
 
-/* ===== Хмаринки-підказки (Thought bubbles) ===== */
-.dropdown a .preview {
-  position: absolute;
-  left: 105%;
-  top: 50%;
-  transform: translateY(-50%) scale(0.9);
-  opacity: 0;
-  pointer-events: none;
-  transition: all 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28); /* Плавний виліт */
+.menu-flyout {
+  grid-column: 1 / -1;
+  margin-left: 12px;
+}
 
-  background: white;
-  padding: 12px;
-  border-radius: 30px;
-  box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+.menu-flyout a {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
 }
 
-.dropdown a .preview img {
+.dropdown img {
   display: block;
-  height: 22px;
   width: auto;
-  max-width: none;
+  height: 22px;
+  max-width: 100px;
+  object-fit: contain;
 }
 
-/* Маленькі бульбашки хмаринки */
-.dropdown a .preview::after,
-.dropdown a .preview::before {
-  content: "";
-  position: absolute;
-  background: white;
-  border-radius: 50%;
+.dropdown .preview { display: none; }
+
+@media (min-width: 640px) and (min-height: 551px) and (hover: hover) {
+  .menu-wrapper:hover .dropdown,
+  .menu-group:hover .menu-flyout,
+  .menu-group:focus-within .menu-flyout { display: block; }
+
+  .menu-flyout {
+    position: absolute;
+    left: 100%;
+    top: 0;
+    margin-left: 0;
+    z-index: 2;
+  }
+
+  .dropdown a:hover .preview,
+  .dropdown a:focus-visible .preview {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    display: block;
+    transform: translateY(-50%);
+    padding: 8px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 6px 18px #15355530;
+    pointer-events: none;
+  }
 }
 
-/* Середня бульбашка */
-.dropdown a .preview::before {
-  left: -12px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  transform: translateY(-50%);
-}
-
-/* Найменша бульбашка */
-.dropdown a .preview::after {
-  left: -22px;
-  top: 60%;
-  width: 8px;
-  height: 8px;
-}
-
-/* Поява хмаринки */
-.dropdown a:hover .preview {
-  opacity: 1;
-  transform: translateY(-50%) scale(1);
+@media (max-height: 550px), (max-width: 639px) {
+  .dropdown {
+    max-height: calc(100dvh - 75px);
+    overflow-y: auto;
+  }
 }
