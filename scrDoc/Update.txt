@@ -163,10 +163,10 @@ $Download=@Download https://fendak.github.io/digitals/scrDoc/RestrLandArea.txt $
 ;
 %Update504
 %TrueControlUpdate504
-
+;
 @if $Line>504 then @Goto %TrueControlUpdate505
 @Progress.Start 25 Завантаження оновлених файлів
-
+;
 ;
 $Download=@Download https://fendak.github.io/digitals/scrDoc/ZamovnRead.txt $Papka\TD\Scripts\
 @if $Download=0 then $Download=@Download https://digitals.at.ua/scrDoc/ZamovnRead.txt $Papka\TD\Scripts\
@@ -178,7 +178,7 @@ $Download=@Download https://fendak.github.io/digitals/scrDoc/ZamovnReadForm.txt 
 @if $Download=0 then $Download=@Download https://digitals.at.ua/scrDoc/ZamovnReadForm.txt $Papka\TD\Scripts\
 @if $Download=0 then @Text[2].Add Довідник \TD\Scripts\ZamovnReadForm.txt - не вдалося завантажити з сервера
 @if $Download>0 then @Text[2].Add Довідник \TD\Scripts\ZamovnReadForm.txt - успішно
-
+;
 $TplTarget=@Assign $Papka\TD
 $TplRoot=@Assign $TplTarget\Нові шаблони
 $TplArchive=@Assign $TplRoot\NewTempl505.zip
@@ -206,8 +206,50 @@ $TplAnswer=@Dialog.Confirm У папку «TD/Нові шаблони» завантажено архів з оновлен
 @If $TplAnswer=1 then @Unzip $TplArchive|$Papka
 ;
 %TplDone
+%TrueControlUpdate505
 
-
+@if $Line>505 then @Goto %TrueControlUpdate506
+$Download=@Download https://fendak.github.io/digitals/scrDoc/scr.tlb $Papka\
+@if $Download=0 then @Text[2].Add Довідник \scr.tlb - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \scr.tlb - успішно
+;
+$FE=@FolderExists $Papka\Library\WrappedText
+@if $FE=0 then @CreateFolder $Papka\Library\WrappedText
+$Download=@Download https://fendak.github.io/digitals/scrDoc/WrappedTextEditor.exe $Papka\Library\WrappedText\
+@if $Download=0 then @Text[2].Add Довідник \Library\WrappedText\WrappedTextEditor.exe - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \Library\WrappedText\WrappedTextEditor.exe - успішно
+;
+$Download=@Download https://fendak.github.io/digitals/scrDoc/WrappedTextNoteLayout.DSF $Papka\Library\
+@if $Download=0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.DSF - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.DSF - успішно
+;
+$Download=@Download https://fendak.github.io/digitals/scrDoc/Arrow-inner.dmf $Papka\TD\Scripts\
+@if $Download=0 then @Text[2].Add Довідник \TD\Scripts\Arrow-inner.dmf - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \TD\Scripts\Arrow-inner.dmf - успішно
+;
+$Download=@Download https://fendak.github.io/digitals/scrDoc/OpysSumiz.txt $Papka\TD\Scripts\
+@if $Download=0 then @Text[2].Add Довідник \TD\Scripts\OpysSumiz.txt - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \TD\Scripts\OpysSumiz.txt - успішно
+;
+$Download=@Download https://fendak.github.io/digitals/scrDoc/MaterialBase.txt $Papka\TD\
+@if $Download=0 then @Text[2].Add Довідник \TD\MaterialBase.txt - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \TD\MaterialBase.txt - успішно
+;
+$Download=@Download https://fendak.github.io/digitals/scrDoc/zminni_skriptu.xlsx $Papka\TD\
+@if $Download=0 then @Text[2].Add Довідник змінних \TD\Змінні скрипту.xlsx - не вдалося завантажити з сервера
+@if $Download=0 then @Goto %Update50621
+;
+$FE=@FileExists $Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
+@if $FE=1 then @DeleteFile $Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
+$FE=@FileExists $Papka\TD\Змінні скрипту.xlsx
+@if $FE=1 then @RenameFile $Papka\TD\Змінні скрипту.xlsx|$Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
+$FE=@FileExists $Papka\TD\zminni_skriptu.xlsx
+$FE2=1
+@if $FE=1 then $FE2=@RenameFile $Papka\TD\zminni_skriptu.xlsx|$Papka\TD\Змінні скрипту.xlsx
+@if $FE2=1 then @Text[2].Add Довідник \TD\Змінні скрипту.xlsx - не вдалося перейменувати з \TD\zminni_skriptu.xlsx (перейменуйте самостійно)
+@if $FE2=0 then @Text[2].Add Довідник \TD\Змінні скрипту.xlsx - успішно
+%Update50621
+;
 ;
 $TC=@Text[2].Count
 @if $TC<>0 then $Text=@Text[2].Text
@@ -215,4 +257,5 @@ $TC=@Text[2].Count
 @Text[1].Add $Vers2
 @Text[1].Save $Papka\TD\Scripts\ControlUpdate.txt
 @if $TC<>0 then @Dialog.Message Оновлено файли:|$Text
-%TrueControlUpdate505
+%TrueControlUpdate506
+;
