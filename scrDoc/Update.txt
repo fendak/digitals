@@ -240,7 +240,7 @@ $Download=@Download https://fendak.github.io/digitals/scrDoc/zminni_skriptu.xlsx
 @if $Download=0 then @Goto %Update50621
 ;
 $FE=@FileExists $Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
-@if $FE=1 then @DeleteFile $Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
+@if $FE=1 then @DeleteFile $Papka\TD\Змінні скрипту той що був до версії $Vers2.xlsx
 $FE=@FileExists $Papka\TD\Змінні скрипту.xlsx
 @if $FE=1 then @RenameFile $Papka\TD\Змінні скрипту.xlsx|$Papka\TD\Змінні скрипту той що був версії $Vers2.xlsx
 $FE=@FileExists $Papka\TD\zminni_skriptu.xlsx
