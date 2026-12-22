@@ -219,9 +219,9 @@ $Download=@Download https://fendak.github.io/digitals/scrDoc/WrappedTextEditor.e
 @if $Download=0 then @Text[2].Add Довідник \Library\WrappedText\WrappedTextEditor.exe - не вдалося завантажити з сервера
 @if $Download>0 then @Text[2].Add Довідник \Library\WrappedText\WrappedTextEditor.exe - успішно
 ;
-$Download=@Download https://fendak.github.io/digitals/scrDoc/WrappedTextNoteLayout.DSF $Papka\Library\
-@if $Download=0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.DSF - не вдалося завантажити з сервера
-@if $Download>0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.DSF - успішно
+$Download=@Download https://fendak.github.io/digitals/scrDoc/WrappedTextNoteLayout.dsf $Papka\Library\
+@if $Download=0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.dsf - не вдалося завантажити з сервера
+@if $Download>0 then @Text[2].Add Довідник \Library\WrappedTextNoteLayout.dsf - успішно
 ;
 $Download=@Download https://fendak.github.io/digitals/scrDoc/Arrow-inner.dmf $Papka\TD\Scripts\
 @if $Download=0 then @Text[2].Add Довідник \TD\Scripts\Arrow-inner.dmf - не вдалося завантажити з сервера
@@ -256,6 +256,6 @@ $TC=@Text[2].Count
 @Text[1].Clear
 @Text[1].Add $Vers2
 @Text[1].Save $Papka\TD\Scripts\ControlUpdate.txt
-@if $TC<>0 then @Dialog.Message Оновлено файли:|$Text
+@if $TC<>0 then @Dialog.Message Оновлено файли:|$Text||Перезапустіть ще раз програму, щоб появився новий скрипт редагування тексту!
 %TrueControlUpdate506
 ;
