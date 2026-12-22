@@ -1,15 +1,9 @@
 $Papka=@ProgramFolder
 $Prefiks=земл≥
 $NapysSum=не визначено
-$KorekSumiz=н≥
 @Text.Load $Papka\TD\ онстанти.txt
-$PublKN=@Text.Line[36]
-$PublKN=@StringPart 2=$PublKN
 $KNuSum=@Text.Line[48]
 $KNuSum=@StringPart 2=$KNuSum
-@if $PublKN=так then $KNuSum=так
-$Ver=@Version
-@if $Ver<42345 then $PublKN=н≥
 $Tab=@Calc char(9)
 $Tab=@DequoteText $Tab
 $Space=@Calc char(32)
@@ -17,6 +11,9 @@ $Space=@DequoteText $Space
 $VBar=@Calc Char(124)
 $VBar=@DequoteText $VBar
 $Nom=0
+
+@Text[14].Clear
+@Text[15].Clear
 @ExecuteMenu MapCheckPurgeDeleted
 @Text[14].Add 0
 @Text[15].Add 0
@@ -29,327 +26,245 @@ $Dil=@Map.SelectedObject
 @if $Dil=0 then @Break ”пс.. кудись зникла д≥л€нка
 $CentrX=@Map.Object[$Dil].Parameter[-4]
 $CentrY=@Map.Object[$Dil].Parameter[-3]
-$AreaDil=@Map.Object[$Dil].Parameter[0]
-$AreaDil=@ReplaceChar ,.$AreaDil
+
+
 ;
 $MC=@Map.Count
-$N=0
-%StartVSS
-@Map.DeselectAll
-$N=$N+1
-$LID=@Map.Object[$N].LayerID
-@If $LID<>70010 then @Goto %NextVSS
-$XSumiz=@Map.Object[$N].Parameter[-4]
-$YSumiz=@Map.Object[$N].Parameter[-3]
-$NObj=@Map.NewObject id70002
-@Map.Object[$NObj].Point[1] $CentrX $CentrY
-@Map.Object[$NObj].AddPoint $XSumiz $YSumiz
-@Map.RefreshObject $NObj
-$Dyr=@Map.Object[$NObj].LineAngle[1]
-$Dyr=@ReplaceChar ,.$Dyr
-@Map.DeleteObject $NObj
-$storona=(не визначено!!!)
-@if ("$Dyr"<"22.5") or ("$Dyr">="337.5") then $storona=Х ≥з п≥вноч≥
-@if ("$Dyr">"22.5") and ("$Dyr"<="67.5") then $storona=Х з п≥вн≥чного сходу
-@if ("$Dyr">"67.5") and ("$Dyr"<="112.5") then $storona=Х з≥ сходу
-@if ("$Dyr">"112.5") and ("$Dyr"<="157.5") then $storona=Х з п≥вденного сходу
-@if ("$Dyr">"157.5") and ("$Dyr"<="202.5") then $storona=Х ≥з п≥вдн€
-@if ("$Dyr">"202.5") and ("$Dyr"<="247.5") then $storona=Х з п≥вденного заходу
-@if ("$Dyr">"247.5") and ("$Dyr"<="292.5") then $storona=Х ≥з заходу
-@if ("$Dyr">"292.5") and ("$Dyr"<="337.5") then $storona=Х з п≥вн≥чного заходу
-@Text[2].Add $storona
-%NextVSS
-@if $N<$MC then @Goto %StartVSS
-$T2Count=@Text[2].Count
-;к≥льк≥сть об'Їкт≥в в шар≥ XML_—ум≥жник
-$AC=@Map.Layers.ObjectCount ID70010
-@Map.SelectAll
-$SelCountdo=@Map.SelCount
-@Map.DeselectAll
-$SelectedList=0
-;
-;+++++++++ „»“ј™ћќ  јƒј—“–ќ¬≤ Ќќћ≈–» ++++++++++
-@Map.Layers.Add 1111211 1 ¬каз≥вник до центроњда
-$NL=@Map.Layers.FindByID id1111211
-@Map.Layers.SetAttributes $NL 0 0 16711935 30 1 16777215 0 Courier_New 80 0 -2147483640
-@Text.Clear
-$CN=@Map.Count
-@if $PublKN<>так then @Goto %NoKNvSum										
-$I=0
-$PointObj=0
-$PointCPM=0
-@Progress.Start $AC „итаЇмо кад. номери сум≥жник≥в
-%StartKNvSum
-$I=$I+1
-$LID=@Map.Object[$I].LayerID
-@If $LID<>70010 then @Goto %NextKNvSum
-@If $SelectedList=0 then @Goto %NoSelectedSum
-$IndexOf=@Text[27].IndexOf $I
-@If $IndexOf=0 then @Goto %NextKNvSum
-%NoSelectedSum
-@Progress.StepBy
-$Canceled=@Progress.Canceled
-@if $Canceled=1 then @Goto %NoKNvSum
-$KNS=@Map.Object[$I].Parameter[ID7001000]
-@if ("$KNS"<>"") and ("$SelectedList"="0") then @Goto %NextKNvSum
-$Param=@Map.Object[$I].Parameter[ID7001003]
-$Param=@ReplaceChar "*$Param
-$Pustyi=0
-$IP=@Calc Pos("дорога","$Param")
-$Pustyi=$Pustyi+$IP
-$IP=@Calc Pos("проњзд","$Param")
-$Pustyi=$Pustyi+$IP
-$IP=@Calc Pos("прох≥д","$Param")
-$Pustyi=$Pustyi+$IP
-$IP=@Calc Pos("вулиц€","$Param")
-$Pustyi=$Pustyi+$IP
-$IP=@Calc Pos("канава","$Param")
-$Pustyi=$Pustyi+$IP
-$IP=@Calc Pos("вул.","$Param")
-$Pustyi=$Pustyi+$IP
-@if $Pustyi>0 then @Map.Object[$I].Parameter[ID7001000]=$NONE
-@if $Pustyi>0 then @Goto %NextKNvSum
-;
-@Map.DeselectAll
-@Map.SelectObject $I
-$Centroid=@Map.Object[$I].Centroid
-@Map.Selected.ExpandPolygon -0.01
-$PerpendObj=0
-$ExpObj=@Map.SelectedObject
-@if $ExpObj<>0 then $Centroid2=@Map.Object[$ExpObj].Centroid
-@if $ExpObj<>0 then @Map.DeleteObject $ExpObj
-@if $ExpObj<>0 then $PerpendObj=@Map.PerpendicularToNearestLine $Centroid2 $I id10000 Reverse
-@if $PerpendObj=0 then @Goto %NoPublKN
-$Sobj=@Map.Count
-$XYS=@Map.Object[$Sobj].Point[1]
-$XS=@StringPart 1 $XYS
-$YS=@StringPart 2 $XYS
-$Dyr=@Map.Object[$Sobj].LineAngle[1]
-@Map.DeleteObject $Sobj
-$PointObj=@Map.NewObject id1111211
-@Map.Object[$PointObj].Point[1] $Centroid
-@Map.RefreshObject $PointObj
-$ParentObjIN4=@Map.ParentObject $PointObj id20000
-$ParentObjXML=@Map.ParentObject $PointObj id70005
-$ParentObj=$ParentObjIN4+$ParentObjXML
-$Dyr=@ReplaceChar ,.$Dyr
-@if $ParentObj>0 then $Dyr=$Dyr+180
-@if $Dyr>360 then $Dyr=$Dyr-360
-$Pi=3.1415927
-$XST=@Calc $XS+Cos($Dyr*$Pi/180)*4
-$YST=@Calc $YS+Sin($Dyr*$Pi/180)*4
-$XST=@RoundTo $XST 3
-$YST=@RoundTo $YST 3
-$S=@Map.Object[$I].Parameter[0]
-$S=@ReplaceChar ,.$S
-@if ("$S">"0") and ("$S"<="0.0025") then $XST=@Map.Object[$I].Parameter[-4]
-@if ("$S">"0") and ("$S"<="0.0025") then $YST=@Map.Object[$I].Parameter[-3]
-@Map.Object[$PointObj].Point[1] $XST $YST
-@Map.RefreshObject $PointObj
-@if $KorekSumiz=н≥ then @Map.DeleteObject $PointObj
-$KNT=$NapysSum
-; 
-$Datum=@Map.Datum
-@if $Datum= then @Map.Datum SK63
-$Tab=@Calc char(9)
-$Tab=@DequoteText $Tab
-;$BL=@Map.Object[$PointObj].GoogleBLCode
-;@Map.DeleteObject $PointObj
-;$B=@StringPart 1,$BL
-;$L=@StringPart 2,$BL
-;$clientId=-GaRyP9FhsktOy-jHTir2KyK1Loxzrt60eUOxkYviUs5EYNO-tU6sMOXJXScjwldUW8LKXQSOl8SRzZg
-;$key=m_I7F3w-0bp8WAuAjq9qkVcWyyQ1AD64IuYs1MPmFuNGYBMC4_d1U1rQ8PneuJG8-Og9NB_kADOs8iuR
-;$URL=https://soft.farm/api/open/cadastral/find-cadastral-number-by-point?lat=$B&lng=$L&clientId=$clientId&key=$key
-;$ResXML=@HTTP.Get $URL
-;$KNT=@StringPart 6"$ResXML
-;@Window.Refresh
-;@if "$KNT"<>"" then @Goto %Yessoftfarm
-@Map.DeselectAll
-@Map.SelectObject $I
-@Map.SelectObject $PointObj
-@Window.ShowSelected
-@Window.ZoomOut
-$Res=@Map.GetPublicMapParcelInfo $XST $YST
-@if "$Res"="0" then $Res=
-@if "$Res"<>"" then @Text.Text $Res
-@if "$Res"<>"" then $KNT=@Text.Line[1]
-@if "$Res"="" then $PointCPM="$XST $YST 0"
-@if "$Res"="" then $PointCPM=@DequoteText $PointCPM
-@if "$Res"="" then @Goto %NoCPM
-@if $KorekSumiz=н≥ then @Goto %NoCPM
-;%Yessoftfarm
-$CountDo=@Map.Count
-@Map.DeselectAll
-@CreateParcelMarker $KNT
-$CountAfter=@Map.Count
-@if $CountDo<>$CountAfter then @Map.SelectObject $CountAfter
-$CPMObj=@Map.SelectedObject
-@if $CPMObj=0 then $PointCPM="$XST $YST 0"
-@if $CPMObj=0 then $PointCPM=@DequoteText $PointCPM
-@if $CPMObj=0 then @Goto %NoCPM
-$LIDKNPoint=@Map.Object[$CPMObj].LayerID
-$GetValidPar=@Map.Layers.GetValidParameters id$LIDKNPoint
-$ParamBuf=@Map.GetObjectParamBuf $CPMObj
-@Map.Layers.SetValidParameters id1111211 $GetValidPar
-$PointCPM=@Map.Object[$CPMObj].Point[1]
-$X=@StringPart 1 $PointCPM
-$Y=@StringPart 2 $PointCPM
-$X=@RoundTo $X 3
-$Y=@RoundTo $Y 3
-$PointCPM="$X $Y 0"
-$PointCPM=@DequoteText $PointCPM
-@Map.Object[$PointObj].AddPoint $PointCPM
-@Map.SetObjectParamBuf $PointObj|$ParamBuf
-@Map.RefreshObject $PointObj
-%NoCPM
-;
-@Map.Object[$I].Parameter[ID7001000]=$KNT
-$OID=@Map.Object[$I].ID
-$PointOID=@Map.Object[$PointObj].ID
-;
-$SumtoPoint=@Concat $OID,$Tab,$PointOID,$Tab,$PointCPM
-@Text[26].Add $SumtoPoint
-;@Text[26].Save C:\Digitals\≤¬≤.txt
-%NextKNvSum
-@if $I<$CN then @Goto %StartKNvSum
-;
-%NoKNvSum
-@Progress.Stop
-@Map.SelectAll
-$SelCount=@Map.SelCount
-@Map.DeselectAll
-@if $SelCount=$SelCountdo then @Goto %EndTLK
-;
-;++++++++++++++ƒ»¬»ћќ—я, я ≤ Ѕ”Ћ» «ћ≤Ќ»+++++++++++++++
-@if $KorekSumiz=н≥ then @Goto %NoKor2
-@ExecuteMenu LoadFromInet
-@Map.DeselectAll
-@Map.SelectLayer id70005
-@Window.ShowSelected
-@Map.DeselectAll
-@Window.ZoomOut
-$Dialog=@Dialog.WaitBox ѕерев≥рте, чи добре заповнились кад.номери сум≥жник≥в ≥ натисн≥ть "ѕродовжити"
-@if $Dialog=0 then @Break
-$TLC=@Text[26].Count
-@if $TLC=0 then @Goto %EndTLK
-$I=0
-@Progress.Start $AC ѕерев≥рка кад. номер≥в
-%StartTLK
-$I=$I+1
-@Progress.StepBy
-$Canceled=@Progress.Canceled
-@if $Canceled=1 then @Goto %NoKNvSum
-$Line=@Text[26].Line[$I]
-$LineObj=@StringPart 2$Tab$Line
-$LineObj=@Map.FindByParameters 1|-6=$LineObj
-$LineObj=@Map.SelectedObject
-$SumObj=@StringPart 1$Tab$Line
-$SumObj=@Map.FindByParameters 1|-6=$SumObj
-$SumObj=@Map.SelectedObject
-@if $LineObj=0 then @Map.Object[$SumObj].Parameter[ID7001000]=$NapysSum
-@if $SumObj=0 then @Goto %NextTLK
-@if $LineObj=0 then @Goto %NextTLK
-$PointCPMdo=@StringPart 3$Tab$Line
-$PointCount=@Map.Object[$LineObj].Count
-@if $PointCount=1 then $PointCPM=@Map.Object[$LineObj].Point[1]
-@if $PointCount=2 then $PointCPM=@Map.Object[$LineObj].Point[2]
-$X=@StringPart 1 $PointCPM
-$Y=@StringPart 2 $PointCPM
-$X=@RoundTo $X 3
-$Y=@RoundTo $Y 3
-$PointCPM="$X $Y 0"
-$PointCPM=@DequoteText $PointCPM
-@if $PointCPMdo=$PointCPM then @Goto %NextTLK
-@Map.DeselectAll
-@Map.SelectObject $SumObj
-@Map.SelectObject $LineObj
-@Window.ShowSelected
-@Window.ZoomOut
-$Res=@Map.GetPublicMapParcelInfo $PointCPM
-@if "$Res"="0" then $Res=
-@if "$Res"<>"" then @Text.Text $Res
-@if "$Res"<>"" then $KNT=@Text.Line[1]
-@if "$Res"="" then @Goto %NoTLK
-$CountDo=@Map.Count
-@Map.DeselectAll
-@CreateParcelMarker $KNT
-$CountAfter=@Map.Count
-@if $CountDo<>$CountAfter then @Map.SelectObject $CountAfter
-$CPMObj=@Map.SelectedObject
-@if $CPMObj=0 then @Goto %NoTLK
-$PointCPM=@Map.Object[$CPMObj].Point[1]
-@if $PointCount=2 then @Map.Object[$LineObj].Point[2] $PointCPM
-@Map.RefreshObject $LineObj
-%NoTLK
-@Map.Object[$SumObj].Parameter[ID7001000]=$KNT
-%NextTLK
-@If $I<$TLC then @Goto %StartTLK
-@Map.DeselectAll
-%EndTLK
-@Map.DeselectAll
-@Map.SelectLayer id1111211 id$LIDKNPoint
-@Map.Selected.Delete
-@Map.SelectLayer id70005 id20000
-@Window.ShowSelected
-@Map.DeselectAll
-@Window.ZoomOut
-%NoKor2
-;«находимо к≥льк≥сть замкнутих сум≥жник≥в ≥ в≥дн≥маЇмо в≥д загального числа сум≥ник≥в
-$I=0
-%StartZamk
-$I=$I+1
-$LID=@Map.Object[$I].LayerID
-@if $LID<>70010 then @Goto %NextZamk
-$Closed=@Map.Object[$I].Closed
-@if $AreaDil=$AreaSumiz then $Closed=0
-@If $Closed=1 then $AC=$AC-1
-%NextZamk
-@if $I<$MC then @Goto %StartZamk
-;
+; ѕор€док зовн≥шн≥х сум≥жник≥в лишаЇмо таким, €к у XML.
+; ¬нутр≥шн≥ д≥л€нки впор€дковуЇмо за контурами ≥ вершинами, €к у ‘отов≥домост≥.
+@Text[51].Clear
+@Text[52].Clear
+@Text[53].Clear
+@Text[54].Clear
+@Text[55].Clear
+@Text[56].Clear
+@Text[57].Clear
+@Text[58].Clear
+$OSVertexCount=@Map.Object[$Dil].Count
+$OSVertex=0
+$OSRingStart=1
+$OSRingIndex=0
+$OSOuterLength=0
+$OSOuterStop=0
+$OSOuterStep=1
+$OSOuterKeys=@Assign -
+%OSReadRing
+$OSVertex=$OSVertex+1
+@if $OSVertex>$OSVertexCount then @Goto %OSRingEnd
+$OSIsBreak=@Map.Object[$Dil].IsBreak $OSVertex
+@if $OSIsBreak=0 then @Goto %OSReadRing
+%OSRingEnd
+$OSRingStop=$OSVertex-1
+$OSRingIndex=$OSRingIndex+1
+$OSSpanLength=$OSRingStop-$OSRingStart
+@if $OSSpanLength<2 then @Goto %OSNextRing
+$OSRingKeys=@Assign -
+$OSSumX=0
+$OSSumY=0
+$OSRingFirst=@Map.Object[$Dil].Point[$OSRingStart]
+$OSRingLast=@Map.Object[$Dil].Point[$OSRingStop]
+@if "$OSRingLast"="$OSRingFirst" then $OSRingStop=$OSRingStop-1
+$OSRingLength=$OSRingStop-$OSRingStart+1
+@if $OSRingLength<3 then @Goto %OSNextRing
+$OSRingStep=@Function OSCounterclockwiseStep $Dil/$OSRingStart/$OSRingStop
+@For $OSVertexOrder=1,$OSRingLength {$OSVertexRead=$OSRingStart+$OSVertexOrder-1; @if ($OSRingStep<0) and ($OSVertexOrder>1) then $OSVertexRead=$OSRingStop-$OSVertexOrder+2; $OSRaw=@Map.Object[$Dil].Point[$OSVertexRead]; $OSKey=@Function OSPointKey $OSRaw; $OSRingKeys=@Assign $OSRingKeys~$OSKey; $OSX=@StringPart 1 $OSKey; $OSY=@StringPart 2 $OSKey; $OSSumX=$OSSumX+$OSX; $OSSumY=$OSSumY+$OSY}
+@if $OSRingIndex=1 then {$OSOuterLength=$OSRingLength; $OSOuterKeys=$OSRingKeys; $OSOuterStop=$OSRingStop; $OSOuterStep=$OSRingStep; @Goto %OSNextRing}
+$OSCentreX=$OSSumX/$OSRingLength
+$OSCentreY=$OSSumY/$OSRingLength
+$OSCentre=@Assign $OSCentreX $OSCentreY
+$OSRingInfoKey=@Assign ring$OSRingIndex
+@Text[57].Add $OSRingInfoKey=$OSCentreX/$OSCentreY/$OSRingLength/$OSRingKeys
+$OSSector=@Function OSCompassSector $OSCentreX/$OSCentreY/$CentrX/$CentrY
+@Text[58].Add $OSRingIndex/$OSSector/$OSCentreX/$OSCentreY
+@Text[51].Clear
+$OSNeighbour=0
+%OSMatchNeighbour
+$OSNeighbour=$OSNeighbour+1
+@if $OSNeighbour>$MC then @Goto %OSOrderRing
+$OSLayer=@Map.Object[$OSNeighbour].LayerID
+@if $OSLayer<>70010 then @Goto %OSMatchNeighbour
+$OSPreviousMatch=@Text[52].IndexOf $OSNeighbour
+@if $OSPreviousMatch>0 then @Goto %OSMatchNeighbour
+$OSSpan=@Function OSNeighbourStart $OSNeighbour/$OSRingLength/$OSRingKeys
+$OSStart=@StringPart 1/$OSSpan
+$OSStub=@StringPart 2/$OSSpan
+$OSStop=@StringPart 3/$OSSpan
+@if $OSStart<1 then @Goto %OSMatchNeighbour
+@Text[52].Add $OSNeighbour
+@Text[51].Add $OSStart/$OSNeighbour/$OSStub/$OSStop
+@Goto %OSMatchNeighbour
+%OSOrderRing
+$OSRingMatches=@Text[51].Count
+@if $OSRingMatches=0 then {@Text[51].Add 1/0/-/1; $OSRingMatches=1}
+$OSRingSeed=@Text[51].Line[1]
+$OSRingRank=@StringPart 2/$OSRingSeed
+@if $OSRingRank=0 then $OSRingRank=$MC+$OSRingIndex
+; ѕершою Ї вх≥дна вершина к≥льц€, нав≥ть коли сум≥жник перетинаЇ точку входу.
+$OSEntryCovered=0
+$OSEntryNeighbour=0
+$OSEntryRow=0
+%OSFindEntry
+$OSEntryRow=$OSEntryRow+1
+@if $OSEntryRow>$OSRingMatches then @Goto %OSPrepareEntry
+$OSEntryMatch=@Text[51].Line[$OSEntryRow]
+$OSEntryStart=@StringPart 1/$OSEntryMatch
+$OSEntryEnd=@StringPart 4/$OSEntryMatch
+@if $OSEntryStart=1 then {$OSEntryCovered=1; @Goto %OSPrepareEntry}
+@if ($OSEntryEnd>1) and ($OSEntryEnd<$OSEntryStart) then $OSEntryNeighbour=@StringPart 2/$OSEntryMatch
+@Goto %OSFindEntry
+%OSPrepareEntry
+@if $OSEntryCovered=1 then @Goto %OSVisitRing
+@if $OSRingMatches=1 then @Text[51].Line[1] 1/$OSRingRank/-/1
+@if $OSRingMatches=1 then @Goto %OSVisitRing
+@Text[51].Add 1/$OSEntryNeighbour/-/1
+$OSRingMatches=$OSRingMatches+1
+%OSVisitRing
+$OSOrder=0
+%OSRingOrder
+$OSOrder=$OSOrder+1
+@if $OSOrder>$OSRingLength then @Goto %OSNextRing
+$OSRingPosition=$OSOrder
+$OSAtVertex=$OSRingStart+$OSRingPosition-1
+@if ($OSRingStep<0) and ($OSRingPosition>1) then $OSAtVertex=$OSRingStop-$OSRingPosition+2
+$OSArrowPoint=@Map.Object[$Dil].Point[$OSAtVertex]
+@For $OSMatchRow=1,$OSRingMatches {$OSMatch=@Text[51].Line[$OSMatchRow]; $OSMatchVertex=@StringPart 1/$OSMatch; $OSMatchObject=@StringPart 2/$OSMatch; $OSGuidePoint=@StringPart 3/$OSMatch; @if "$OSGuidePoint"="-" then $OSGuidePoint=$OSCentre; @if $OSMatchVertex=$OSRingPosition then @Text[54].Add $OSMatchObject/$OSRingIndex/$OSArrowPoint/$OSGuidePoint/$OSRingRank/$OSRingPosition}
+@Goto %OSRingOrder
+%OSNextRing
+$OSRingStart=$OSVertex+1
+@if $OSVertex<=$OSVertexCount then @Goto %OSReadRing
+$OSScan=0
+%OSReadOuter
+$OSScan=$OSScan+1
+@if $OSScan>$MC then @Goto %OSOuterReady
+$OSLayer=@Map.Object[$OSScan].LayerID
+@if $OSLayer<>70010 then @Goto %OSReadOuter
+$OSAlreadyMatched=@Text[52].IndexOf $OSScan
+@if $OSAlreadyMatched=0 then @Text[53].Add $OSScan/0
+@Goto %OSReadOuter
+%OSOuterReady
+$OSOuterCount=@Text[53].Count
+; ќдин зовн≥шн≥й сум≥жник: формуЇмо одну стр≥лку ј в≥д першоњ вершини.
+@if $OSOuterCount<>1 then @Goto %OSSingleOuterDone
+@if $OSOuterLength<3 then @Goto %OSSingleOuterDone
+$OSSingleStart=@Map.Object[$Dil].Point[1]
+$OSSingleXY=@ReplaceChar ,.$OSSingleStart
+$OSSingleX=@StringPart 1 $OSSingleXY
+$OSSingleY=@StringPart 2 $OSSingleXY
+; «находимо останню в≥дм≥нну в≥д першоњ вершину зовн≥шнього контуру.
+$OSSinglePrev=$OSOuterStop+1
+%OSSinglePrevPoint
+$OSSinglePrev=$OSSinglePrev-1
+@if $OSSinglePrev<2 then @Goto %OSSingleOuterDone
+$OSSingleXY=@Map.Object[$Dil].Point[$OSSinglePrev]
+$OSSingleXY=@ReplaceChar ,.$OSSingleXY
+$OSSinglePX=@StringPart 1 $OSSingleXY
+$OSSinglePY=@StringPart 2 $OSSingleXY
+$OSSingleIX=$OSSingleX-$OSSinglePX
+$OSSingleIY=$OSSingleY-$OSSinglePY
+@if ($OSSingleIX=0) and ($OSSingleIY=0) then @Goto %OSSinglePrevPoint
+; «находимо наступну в≥дм≥нну вершину.
+$OSSingleNext=1
+%OSSingleNextPoint
+$OSSingleNext=$OSSingleNext+1
+@if $OSSingleNext>$OSOuterStop then @Goto %OSSingleOuterDone
+$OSSingleXY=@Map.Object[$Dil].Point[$OSSingleNext]
+$OSSingleXY=@ReplaceChar ,.$OSSingleXY
+$OSSingleNX=@StringPart 1 $OSSingleXY
+$OSSingleNY=@StringPart 2 $OSSingleXY
+$OSSingleOX=$OSSingleNX-$OSSingleX
+$OSSingleOY=$OSSingleNY-$OSSingleY
+@if ($OSSingleOX=0) and ($OSSingleOY=0) then @Goto %OSSingleNextPoint
+; ќдиничн≥ вектори останнього та першого ребер.
+$OSSingleIL=@Calc Sqrt($OSSingleIX*$OSSingleIX+$OSSingleIY*$OSSingleIY)
+$OSSingleOL=@Calc Sqrt($OSSingleOX*$OSSingleOX+$OSSingleOY*$OSSingleOY)
+@if $OSSingleIL<=0 then @Goto %OSSingleOuterDone
+@if $OSSingleOL<=0 then @Goto %OSSingleOuterDone
+$OSSingleIX=$OSSingleIX/$OSSingleIL
+$OSSingleIY=$OSSingleIY/$OSSingleIL
+$OSSingleOX=$OSSingleOX/$OSSingleOL
+$OSSingleOY=$OSSingleOY/$OSSingleOL
+$OSSingleTurn=@Calc ($OSSingleIY*$OSSingleOX-$OSSingleIX*$OSSingleOY)*$OSOuterStep
+; ќпукла вершина: продовженн€ останнього ребра за першу вершину.
+$OSSingleDX=$OSSingleIX
+$OSSingleDY=$OSSingleIY
+@if $OSSingleTurn>0.00000001 then @Goto %OSSingleGuide
+; ”в≥гнута вершина: б≥сектриса зовн≥шнього кута.
+@if $OSSingleTurn<-0.00000001 then @Goto %OSSingleBisector
+; ѕр€мол≥н≥йна вершина: перпендикул€р назовн≥.
+$OSSingleDX=@Calc 0-$OSSingleIY*$OSOuterStep
+$OSSingleDY=@Calc $OSSingleIX*$OSOuterStep
+@Goto %OSSingleGuide
+%OSSingleBisector
+$OSSingleDX=$OSSingleOX-$OSSingleIX
+$OSSingleDY=$OSSingleOY-$OSSingleIY
+%OSSingleGuide
+$OSSingleGX=@Calc $OSSingleX+3*$OSSingleDX
+$OSSingleGY=@Calc $OSSingleY+3*$OSSingleDY
+$OSSingleGX=@RoundTo $OSSingleGX 3
+$OSSingleGY=@RoundTo $OSSingleGY 3
+$OSSingleGX=@ReplaceChar ,.$OSSingleGX
+$OSSingleGY=@ReplaceChar ,.$OSSingleGY
+$OSSingleGuide=@Assign $OSSingleGX $OSSingleGY
+@Text[55].Add $OSSingleStart/$OSSingleGuide/ј
+%OSSingleOuterDone
+$OSInnerCount=@Text[54].Count
+; –анжуЇмо к≥льц€ за першим сум≥жником у XML, а не за пор€дком к≥лець пол≥гона.
+$OSRankMax=$MC+$OSRingIndex
+$OSRank=0
+%OSAppendByRank
+$OSRank=$OSRank+1
+@if ($OSRank>$OSRankMax) or ($OSInnerCount=0) then @Goto %OSInnerAppended
+@For $OSCopy=1,$OSInnerCount {$OSCopyRow=@Text[54].Line[$OSCopy]; $OSCopyRank=@StringPart 5/$OSCopyRow; @if $OSCopyRank=$OSRank then @Text[53].Add $OSCopyRow}
+@Goto %OSAppendByRank
+%OSInnerAppended
+@Text[54].Clear
+$OSRowCount=@Text[53].Count
 ;
 ;+++++++++++ –ќ«ѕ»—”™ћќ —”ћ≤∆Ќ» » ++++++++++++
 @Text.Clear
 ;јЅ¬√ƒ≈™∆«»≤ѓ… ЋћЌќѕ–—“”‘’÷„Ўў№ёя
 $Letters=@GetConstant UkrainianLetters
-$LettCount=@Calc Length("$Letters")
-$LettCount=$LettCount+1
+$OSAlphabetSize=@StringLength $Letters
+@if $OSAlphabetSize=0 then $Letters=јЅ¬√ƒ≈™∆«»≤ѓ… ЋћЌќѕ–—“”‘’÷„Ўў№ёя
+$OSAlphabetSize=@StringLength $Letters
 $CC=0
-$I=0
 $VK=0
+$OSLastCompassRing=0
 $NameFull=
 $SumList2=
 $Reshta=@Concat ________,$Tab,______________
 ;початок циклу
 ;
 %StartExplSu
-$I=$I+1
-$LID=@Map.Object[$I].LayerID
-@if $LID<>70010 then @Goto %NextExplSu
 $CC=$CC+1
-$AreaSumiz=@Map.Object[$I].Parameter[0]
-$AreaSumiz=@ReplaceChar ,.$AreaSumiz
-;перша буква
-$Lett=$CC/$LettCount
-$Lett=@StringPart 1.$Lett
-$Rah=$CC-$LettCount*$Lett+$Lett
-$FirstLetter=@Calc Copy("$Letters",$Rah,1)
-$FirstLetter=@DequoteText $FirstLetter
-@if $Lett=0 then $Lett=
-$FirstLetter=@Concat $FirstLetter,$Lett
-;друга буква
-$Lett2=($CC+1)/$LettCount
-$Lett2=@StringPart 1.$Lett2
-$Rah2=$CC-$LettCount*$Lett2+1+$Lett2
-$SecondLetter=@Calc Copy("$Letters",$Rah2,1)
-$SecondLetter=@DequoteText $SecondLetter
-@if $Lett2=0 then $Lett2=
-$SecondLetter=@Concat $SecondLetter,$Lett2
-;€кщо останн≥й сум≥жник, то буква "ј"
-@if $CC=$AC then $SecondLetter=@Calc Copy("$Letters",1,1) 
-@if $CC=$AC then $SecondLetter=@DequoteText $SecondLetter
-@if $AreaDil=$AreaSumiz then $SecondLetter=ј
+@if $CC>$OSRowCount then @Goto %OSNeighboursDone
+$OSRow=@Text[53].Line[$CC]
+$I=@StringPart 1/$OSRow
+$OSRing=@StringPart 2/$OSRow
+$Closed=0
+@if $OSRing>0 then $Closed=1
+$FirstLetter=@Function OSLetter $CC/$Letters/$OSAlphabetSize
+$OSNextNumber=$CC+1
+@if $CC=$OSOuterCount then $OSNextNumber=1
+@if $Closed=0 then @Goto %OSLettersReady
+$OSRingKey=@Assign ring$OSRing
+$OSRingFirst=@Text[54].Value $OSRingKey
+@if "$OSRingFirst"="" then {@Text[54].Add $OSRingKey=$CC; $OSRingFirst=$CC}
+$OSNextRow=-
+@if $CC<$OSRowCount then $OSNextRow=@Text[53].Line[$OSNextNumber]
+$OSNextRing=@StringPart 2/$OSNextRow
+@if "$OSNextRing"<>"$OSRing" then $OSNextNumber=$OSRingFirst
+$OSPoint=@StringPart 3/$OSRow
+$OSCentreRow=@StringPart 4/$OSRow
+$OSArrowKey=@Assign $OSRing/$OSPoint
+$OSArrowExisting=@Text[56].IndexOf $OSArrowKey
+@if $OSArrowExisting=0 then {@Text[56].Add $OSArrowKey; @Text[55].Add $OSPoint/$OSCentreRow/$FirstLetter}
+%OSLettersReady
+$SecondLetter=@Function OSLetter $OSNextNumber/$Letters/$OSAlphabetSize
 $StorSvity=Х з внутр≥шньоњ сторони
-@if $CC<=$T2Count then $StorSvity=@Text[2].Line[$CC]
+@if $Closed=0 then $StorSvity=@Function OSOuterCompass $I/$OSOuterLength/$CentrX/$CentrY/$OSOuterKeys
+@if ($Closed=0) and ($OSOuterCount=1) then $StorSvity=@Assign Х по всьому зовн≥шньому контуру
+@if $I=0 then @Goto %OSUnknownNeighbour
 ;д≥стаЇмо назву сум≥жника 
 $Param=@Map.Object[$I].Parameter[ID7001003]
 $KNSumiz=@Map.Object[$I].Parameter[ID7001000]
@@ -439,30 +354,71 @@ $KNT=(кад. номер не визначено)
 %NoSumizKN
 ;
 ;
-;формуЇмо радок опису сум≥жника
+@Goto %OSFormatNeighbour
+%OSUnknownNeighbour
+$PPIB=сум≥жник не визначений
+$PPIB2=$PPIB
+$NameFullNext2=$PPIB
+$KNSumiz=
+%OSFormatNeighbour
 $F1=в≥д $FirstLetter до $SecondLetter$Tab$PPIB
 $F1p=в≥д $FirstLetter до $SecondLetter - $PPIB
 $F2=$StorSvity - $PPIB
 $F3=в≥д $FirstLetter до $SecondLetter$Tab$PPIB2
-;$F3=в≥д $FirstLetter до $SecondLetter$Tab$DodInfo
 $Full=в≥д $FirstLetter до $SecondLetter - $NameFullNext2
-$Closed=@Map.Object[$I].Closed
-@if $AreaDil=$AreaSumiz then $Closed=0
-$VK=$VK+$Closed
-@If $VK=1 then @Text[33].Add   ¬крапл.контури:
-@If $VK=1 then @Text[38].Add   ¬крапл.контури:
-@If $VK=1 then @Text[36].Add   $Tab¬краплен≥ контури:
-@If $VK=1 then @Text[34].Add та в тому числ≥ вкраплених сум≥жних земельних д≥л€нок:
-@If $Closed=1 then $F1p=$FirstLetter($FirstLetter') - $PPIB
-@If $Closed=1 then $F1=$FirstLetter($FirstLetter') $Tab$PPIB
-@If $Closed=1 then $F2=Х вкрапл.контур - $PPIB
-@If $Closed=1 then $F3=$FirstLetter($FirstLetter') $Tab$PPIB2
-@If $Closed=1 then $Full=$FirstLetter($FirstLetter') - $NameFullNext2
-@If $Closed<>1 then @Goto %NoClos
-@Text[14].Add $FirstLetter
-$XYClos=@Map.Object[$I].Centroid
-@Text[15].Add $XYClos
-%NoClos
+@if $Closed=0 then @Goto %OSWriteNeighbour
+$VK=$VK+1
+@if $VK=1 then @Text[33].Add —ум≥жники вкраплених контур≥в:
+@if $VK=1 then @Text[34].Add —ум≥жники вкраплених контур≥в:
+@if $VK=1 then @Text[35].Add —ум≥жники вкраплених контур≥в:
+@if $VK=1 then @Text[36].Add $Tab—ум≥жники вкраплених контур≥в:
+@if $VK=1 then @Text[37].Add —ум≥жники вкраплених контур≥в:
+@if $VK=1 then @Text[38].Add —ум≥жники вкраплених контур≥в:
+$OSBound=@Assign в≥д $FirstLetter до $SecondLetter
+$F1=$OSBound$Tab$PPIB
+$F1p=$OSBound - $PPIB
+$OSCompassInfo=@Text[57].Value $OSRingKey
+$OSCompassX=@StringPart 1/$OSCompassInfo
+$OSCompassY=@StringPart 2/$OSCompassInfo
+$OSCompassLength=@StringPart 3/$OSCompassInfo
+$OSCompassKeys=@StringPart 4/$OSCompassInfo
+$OSCompassFirst=@StringPart 6/$OSRow
+$OSCompassNextRow=@Text[53].Line[$OSNextNumber]
+$OSCompassLast=@StringPart 6/$OSCompassNextRow
+@if $OSLastCompassRing=$OSRing then @Goto %OSCompassBoundary
+$OSLastCompassRing=$OSRing
+$OSCompassSector=@Function OSCompassSector $OSCompassX/$OSCompassY/$CentrX/$CentrY
+$OSCompassTitle=@Function OSCompassTitle $OSCompassSector
+$OSCompassRank=1
+$OSCompassTotal=0
+$OSCompassScan=0
+$OSCompassCount=@Text[58].Count
+%OSCompassPeers
+$OSCompassScan=$OSCompassScan+1
+@if $OSCompassScan>$OSCompassCount then @Goto %OSCompassTitleReady
+$OSCompassPeer=@Text[58].Line[$OSCompassScan]
+$OSPeerSector=@StringPart 2/$OSCompassPeer
+@if "$OSPeerSector"<>"$OSCompassSector" then @Goto %OSCompassPeers
+$OSCompassTotal=$OSCompassTotal+1
+$OSPeerRing=@StringPart 1/$OSCompassPeer
+$OSPeerX=@StringPart 3/$OSCompassPeer
+$OSPeerY=@StringPart 4/$OSCompassPeer
+@if ($OSPeerX>$OSCompassX) or (($OSPeerX=$OSCompassX) and ($OSPeerY<$OSCompassY)) or (($OSPeerX=$OSCompassX) and ($OSPeerY=$OSCompassY) and ($OSPeerRing<$OSRing)) then $OSCompassRank=$OSCompassRank+1
+@Goto %OSCompassPeers
+%OSCompassTitleReady
+@if $OSCompassTotal<2 then @Goto %OSCompassWriteTitle
+$OSCompassHasCad=@StringLength $KNSumiz
+@if ($CC=$OSNextNumber) and ($OSCompassHasCad=19) then {$OSCompassTitle=@Assign $OSCompassTitle (кад. номер $KNSumiz); @Goto %OSCompassWriteTitle}
+$OSCompassTitle=@Assign $OSCompassTitle (позиц≥€ $OSCompassRank з $OSCompassTotal, з п≥вноч≥ на п≥вдень)
+%OSCompassWriteTitle
+@Text[35].Add $OSCompassTitle:
+%OSCompassBoundary
+$OSCompassSide=@Assign по всьому контуру
+@if $CC<>$OSNextNumber then $OSCompassSide=@Function OSCompassSides $OSCompassFirst/$OSCompassLast/$OSCompassLength/$OSCompassX/$OSCompassY/$OSCompassKeys
+$F2=Х $OSCompassSide - $PPIB
+$F3=$OSBound$Tab$PPIB2
+$Full=$OSBound - $NameFullNext2
+%OSWriteNeighbour
 @Text[35].Add $F2
 $OpysSum=@Text[35].Text
 @Text[33].Add $F1
@@ -472,9 +428,9 @@ $OpysSum=@Text[35].Text
 @Text[38].Add $Full
 @if $SumList2<> then $SumList2=$SumList2,$Space
 $SumList2=$SumList2$F1p
-;@if ("$KNSumiz"<>"-") and ("$PublKN"<>"н≥") then @Text[36].Add $Tab$KNT
 @if "$KNSumiz"<>"" then @Text[36].Add $Tab$KNT
 ;
+@If $I=0 then @Goto %NextExplSu
 @If $Name= then @Goto %NoName
 $Exist=@FileExists $Papka\TD\Scripts\NotPersonNames.txt
 @if $Exist<>0 then @Text[29].Load $Papka\TD\Scripts\NotPersonNames.txt
@@ -511,10 +467,8 @@ $NameFull=$NameFull$NameFullNext
 @If $Name= then @Text[12].Add $Reshta
 ;
 %NextExplSu
-@if $I<$MC then @Goto %StartExplSu
-@if $PublKN=так then @Progress.Stop
-;
-;
+@Goto %StartExplSu
+%OSNeighboursDone
 @Text[11].Add $Reshta
 @Text[11].Add $Reshta
 $OpysSum2=@Text[33].Text
@@ -536,15 +490,335 @@ $OpysSum4VIP=@Text[16].Text
 @Text[37].Save $Papka\TD\Temp\OpysSum8.ini
 @Text[38].Save $Papka\TD\Temp\OpysSum9.ini
 @Text[39].Save $Papka\TD\Temp\OpysSum10.ini
-;--------------------- «авершили опис сум≥жник≥в ----------------
-$MC=@Map.Count
-$N=0
-%StartVSS5
+$OSSourceMap=@ActivateMap
+$OSArrowMap=@FileOpen $Papka\TD\Scripts\Arrow-inner.dmf
+@if $OSArrowMap<=0 then @Break Ќе вдалос€ в≥дкрити шаблон Arrow-inner.dmf
 @Map.DeselectAll
-$N=$N+1
-$LID=@Map.Object[$N].LayerID
-@If $LID<>70010 then @Goto %NextVSS5
-$KNS=@Map.Object[$N].Parameter[ID7001000]
-@if "$KNS"="$NapysSum" then @Map.Object[$N].Parameter[ID7001000]=$NONE
-%NextVSS5
-@if $N<$MC then @Goto %StartVSS5
+$OSArrowCount=@Text[55].Count
+$OSArrowRow=0
+%OSArrowNext
+$OSArrowRow=$OSArrowRow+1
+@if $OSArrowRow>$OSArrowCount then @Goto %OSArrowSave
+$OSArrowData=@Text[55].Line[$OSArrowRow]
+$OSArrowStart=@StringPart 1/$OSArrowData
+$OSArrowCentre=@StringPart 2/$OSArrowData
+$OSArrowLabel=@StringPart 3/$OSArrowData
+$OSArrowX=@StringPart 1 $OSArrowStart
+$OSArrowY=@StringPart 2 $OSArrowStart
+$OSArrowCX=@StringPart 1 $OSArrowCentre
+$OSArrowCY=@StringPart 2 $OSArrowCentre
+@if ($OSArrowX=$OSArrowCX) and ($OSArrowY=$OSArrowCY) then $OSArrowCX=$OSArrowCX+1
+$OSGuide=@Map.NewObject ID8500606
+@Map.Object[$OSGuide].Add $OSArrowStart|$OSArrowCX $OSArrowCY
+$OSAzimuth=@Map.Object[$OSGuide].LineAngle[1]
+@Map.DeleteObject $OSGuide
+$OSAzimuth=@ReplaceChar ,.$OSAzimuth
+$OSRotation=90-$OSAzimuth
+$OSRadians=@Calc $OSRotation*0.0174532925199433
+$OSCaptionX=@Calc 3.645*Sin($OSRadians)
+$OSCaptionY=@Calc 3.645*Cos($OSRadians)
+$OSArrow=@Map.NewObject ID8500606
+@Map.Object[$OSArrow].Add $OSArrowStart
+@Map.Object[$OSArrow].Orientation $OSRotation
+@Map.Object[$OSArrow].Parameter[ID1] $OSArrowLabel
+@Map.Object[$OSArrow].CreateCaption ID1 0 3 0 1 0 0
+@Map.Object[$OSArrow].Caption[ID1] $OSCaptionX $OSCaptionY 0 0 257
+@Goto %OSArrowNext
+%OSArrowSave
+@ExecuteMenu MapCheckPurgeDeleted
+@Map.SaveToFile $Papka\TD\Temp\Arrow.dmf
+@CloseMap $OSArrowMap
+@ActivateMap $OSSourceMap
+@Break
+;
+%Function OSOuterCompass
+; ¬изначаЇмо положенн€ сп≥льних ребер в≥дносно центру д≥л€нки.
+$OBNeighbour=@StringPart 1/$Parameters
+$OBLength=@StringPart 2/$Parameters
+$OBBaseX=@StringPart 3/$Parameters
+$OBBaseY=@StringPart 4/$Parameters
+$OBKeys=@StringPart 5/$Parameters
+$OBSeen=@Assign /
+@if $OBLength<3 then @Goto %OBFallback
+$OBSpan=@Function OSNeighbourStart $OBNeighbour/$OBLength/$OBKeys
+$OBVertex=@StringPart 1/$OBSpan
+$OBEnd=@StringPart 3/$OBSpan
+$OBHits=@StringPart 4/$OBSpan
+@if ($OBVertex<1) or ($OBEnd<1) then @Goto %OBFallback
+@if $OBVertex<>$OBEnd then @Goto %OBReadEdges
+@if $OBHits<$OBLength then @Goto %OBFallback
+$RESULT=@Assign Х по всьому зовн≥шньому контуру
+@Goto %OBReturn
+%OBReadEdges
+$OBRead=0
+%OBRepeatEdge
+$OBRead=$OBRead+1
+@if ($OBVertex=$OBEnd) or ($OBRead>$OBLength) then @Goto %OBFormat
+$OBNext=$OBVertex+1
+@if $OBNext>$OBLength then $OBNext=1
+$OBI=$OBVertex+1
+$OBJ=$OBNext+1
+$OBFrom=@StringPart $OBI~$OBKeys
+$OBTo=@StringPart $OBJ~$OBKeys
+$OBX1=@StringPart 1 $OBFrom
+$OBY1=@StringPart 2 $OBFrom
+$OBX2=@StringPart 1 $OBTo
+$OBY2=@StringPart 2 $OBTo
+$OBMidX=@Calc ($OBX1+$OBX2)/2
+$OBMidY=@Calc ($OBY1+$OBY2)/2
+$OBSector=@Function OSCompassSector $OBMidX/$OBMidY/$OBBaseX/$OBBaseY/outer
+$OBKey=@Assign /$OBSector/
+$OBHas=@Calc Pos("$OBKey","$OBSeen")
+@if ($OBHas=0) and ("$OBSector"<>"central") then $OBSeen=@Assign $OBSeen$OBSector/
+$OBVertex=$OBNext
+@Goto %OBRepeatEdge
+%OBFallback
+; ƒл€ старих XML без сум≥сноњ геометр≥њ використовуЇмо положенн€ самого сум≥жника.
+$OBNearX=@Map.Object[$OBNeighbour].Parameter[-4]
+$OBNearY=@Map.Object[$OBNeighbour].Parameter[-3]
+$OBSector=@Function OSCompassSector $OBNearX/$OBNearY/$OBBaseX/$OBBaseY/outer
+@if "$OBSector"<>"central" then $OBSeen=@Assign /$OBSector/
+%OBFormat
+$OBTotal=@StringPartCount / $OBSeen
+$OBTotal=$OBTotal-2
+$RESULT=@Assign Х б≥л€ меж≥ д≥л€нки
+@if $OBTotal<1 then @Goto %OBReturn
+$OBOrder=@Assign n/ne/e/se/s/sw/w/nw
+$OBWords=@Assign п≥вноч≥/п≥вн≥чного сходу/сходу/п≥вденного сходу/п≥вдн€/п≥вденного заходу/заходу/п≥вн≥чного заходу
+$OBLabel=@Assign
+$OBLead=з
+$OBLabelIndex=0
+$OBWritten=0
+%OBFormatNext
+$OBLabelIndex=$OBLabelIndex+1
+@if $OBLabelIndex>8 then @Goto %OBFormatted
+$OBSector=@StringPart $OBLabelIndex/$OBOrder
+$OBKey=@Assign /$OBSector/
+$OBHas=@Calc Pos("$OBKey","$OBSeen")
+@if $OBHas=0 then @Goto %OBFormatNext
+$OBWord=@StringPart $OBLabelIndex/$OBWords
+$OBWritten=$OBWritten+1
+@if ($OBWritten=1) and ("$OBSector"="e") then $OBLead=з≥
+@if ($OBWritten=1) and ("$OBSector"="w") then $OBLead=≥з
+@if $OBWritten=1 then {$OBLabel=@Assign $OBWord; @Goto %OBFormatNext}
+@if $OBWritten=$OBTotal then {$OBLabel=@Assign $OBLabel та $OBWord; @Goto %OBFormatNext}
+$OBLabel=@Assign $OBLabel, $OBWord
+@Goto %OBFormatNext
+%OBFormatted
+@if "$OBLabel"<>"" then $RESULT=@Assign Х $OBLead $OBLabel
+%OBReturn
+;
+%Function OSCompassSector
+$OCX=@StringPart 1/$Parameters
+$OCY=@StringPart 2/$Parameters
+$OCBaseX=@StringPart 3/$Parameters
+$OCBaseY=@StringPart 4/$Parameters
+$OCX=@ReplaceChar ,.$OCX
+$OCY=@ReplaceChar ,.$OCY
+$OCBaseX=@ReplaceChar ,.$OCBaseX
+$OCBaseY=@ReplaceChar ,.$OCBaseY
+$OCNorth=$OCX-$OCBaseX
+$OCEast=$OCY-$OCBaseY
+$OCAbsN=@Calc Abs($OCNorth)
+$OCAbsE=@Calc Abs($OCEast)
+$OCThresholdN=@Calc $OCAbsN*0.41421356237
+$OCThresholdE=@Calc $OCAbsE*0.41421356237
+$OCMode=@StringPart 5/$Parameters
+@if "$OCMode"="outer" then @Goto %OCOuterSector
+$RESULT=central
+@if ($OCAbsN=0) and ($OCAbsE=0) then @Goto %OCSectorDone
+@if $OCAbsE<=$OCThresholdN then {@if $OCNorth>0 then $RESULT=n else $RESULT=s; @Goto %OCSectorDone}
+@if $OCAbsN<=$OCThresholdE then {@if $OCEast>0 then $RESULT=e else $RESULT=w; @Goto %OCSectorDone}
+@if ($OCNorth>0) and ($OCEast>0) then $RESULT=ne
+@if ($OCNorth<0) and ($OCEast>0) then $RESULT=se
+@if ($OCNorth<0) and ($OCEast<0) then $RESULT=sw
+@if ($OCNorth>0) and ($OCEast<0) then $RESULT=nw
+@Goto %OCSectorDone
+%OCOuterSector
+$RESULT=central
+@if ($OCAbsN=0) and ($OCAbsE=0) then @Goto %OCSectorDone
+@if $OCAbsE<=$OCThresholdN then @Goto %OCOuterNorthSouth
+@if $OCAbsN<=$OCThresholdE then @Goto %OCOuterEastWest
+@if ($OCNorth>0) and ($OCEast>0) then $RESULT=ne
+@if ($OCNorth<0) and ($OCEast>0) then $RESULT=se
+@if ($OCNorth<0) and ($OCEast<0) then $RESULT=sw
+@if ($OCNorth>0) and ($OCEast<0) then $RESULT=nw
+@Goto %OCSectorDone
+%OCOuterNorthSouth
+$RESULT=n
+@if $OCNorth<0 then $RESULT=s
+@Goto %OCSectorDone
+%OCOuterEastWest
+$RESULT=e
+@if $OCEast<0 then $RESULT=w
+%OCSectorDone
+;
+%Function OSCompassTitle
+$RESULT=@Assign ¬крапленн€ в центральн≥й частин≥ д≥л€нки
+@if "$Parameters"="n" then $RESULT=@Assign ¬крапленн€ в п≥вн≥чн≥й частин≥ д≥л€нки
+@if "$Parameters"="ne" then $RESULT=@Assign ¬крапленн€ в п≥вн≥чно-сх≥дн≥й частин≥ д≥л€нки
+@if "$Parameters"="e" then $RESULT=@Assign ¬крапленн€ в сх≥дн≥й частин≥ д≥л€нки
+@if "$Parameters"="se" then $RESULT=@Assign ¬крапленн€ в п≥вденно-сх≥дн≥й частин≥ д≥л€нки
+@if "$Parameters"="s" then $RESULT=@Assign ¬крапленн€ в п≥вденн≥й частин≥ д≥л€нки
+@if "$Parameters"="sw" then $RESULT=@Assign ¬крапленн€ в п≥вденно-зах≥дн≥й частин≥ д≥л€нки
+@if "$Parameters"="w" then $RESULT=@Assign ¬крапленн€ в зах≥дн≥й частин≥ д≥л€нки
+@if "$Parameters"="nw" then $RESULT=@Assign ¬крапленн€ в п≥вн≥чно-зах≥дн≥й частин≥ д≥л€нки
+;
+%Function OSCompassSides
+$OCVertex=@StringPart 1/$Parameters
+$OCEnd=@StringPart 2/$Parameters
+$OCLength=@StringPart 3/$Parameters
+$OCCX=@StringPart 4/$Parameters
+$OCCY=@StringPart 5/$Parameters
+$OCPoints=@StringPart 6/$Parameters
+$OCCX=@ReplaceChar ,.$OCCX
+$OCCY=@ReplaceChar ,.$OCCY
+$OCNorth=0
+$OCEast=0
+$OCSouth=0
+$OCWest=0
+$OCLimit=0
+%OCNextEdge
+$OCLimit=$OCLimit+1
+@if ($OCVertex=$OCEnd) or ($OCLimit>$OCLength) then @Goto %OCSidesReady
+$OCNext=$OCVertex+1
+@if $OCNext>$OCLength then $OCNext=1
+$OCI=$OCVertex+1
+$OCJ=$OCNext+1
+$OCPoint1=@StringPart $OCI~$OCPoints
+$OCPoint2=@StringPart $OCJ~$OCPoints
+$OCX1=@StringPart 1 $OCPoint1
+$OCY1=@StringPart 2 $OCPoint1
+$OCX2=@StringPart 1 $OCPoint2
+$OCY2=@StringPart 2 $OCPoint2
+$OCN=@Calc ($OCX1+$OCX2)/2-$OCCX
+$OCE=@Calc ($OCY1+$OCY2)/2-$OCCY
+$OCA=@Calc Abs($OCN)
+$OCB=@Calc Abs($OCE)
+@if ($OCA>=$OCB) and ($OCN>0) then $OCNorth=1
+@if ($OCA>=$OCB) and ($OCN<0) then $OCSouth=1
+@if ($OCB>$OCA) and ($OCE>0) then $OCEast=1
+@if ($OCB>$OCA) and ($OCE<0) then $OCWest=1
+$OCVertex=$OCNext
+@Goto %OCNextEdge
+%OCSidesReady
+$OCSide=@Assign
+$OCTotal=$OCNorth+$OCEast+$OCSouth+$OCWest
+$OCLead=з
+@if ($OCNorth=0) and ($OCEast=1) then $OCLead=з≥
+$OCFlags=@Assign $OCNorth/$OCEast/$OCSouth/$OCWest
+$OCWords=@Assign п≥вн≥чного/сх≥дного/п≥вденного/зах≥дного
+$OCWritten=0
+$OCFlagIndex=0
+%OCFormatSide
+$OCFlagIndex=$OCFlagIndex+1
+@if $OCFlagIndex>4 then @Goto %OCFormatDone
+$OCFlag=@StringPart $OCFlagIndex/$OCFlags
+@if $OCFlag=0 then @Goto %OCFormatSide
+$OCWord=@StringPart $OCFlagIndex/$OCWords
+$OCWritten=$OCWritten+1
+@if $OCWritten=1 then {$OCSide=@Assign $OCWord; @Goto %OCFormatSide}
+@if $OCWritten=$OCTotal then {$OCSide=@Assign $OCSide та $OCWord; @Goto %OCFormatSide}
+$OCSide=@Assign $OCSide, $OCWord
+@Goto %OCFormatSide
+%OCFormatDone
+$RESULT=@Assign на меж≥ вкрапленн€
+@if $OCTotal=1 then $RESULT=@Assign $OCLead $OCSide боку
+@if $OCTotal>1 then $RESULT=@Assign $OCLead $OCSide бок≥в
+;
+%Function OSCounterclockwiseStep
+$CCWParcel=@StringPart 1/$Parameters
+$CCWFirst=@StringPart 2/$Parameters
+$CCWLast=@StringPart 3/$Parameters
+$CCWAnchor=@Map.Object[$CCWParcel].Point[$CCWFirst]
+$CCWAnchor=@ReplaceChar ,.$CCWAnchor
+$CCWAnchorX=@StringPart 1 $CCWAnchor
+$CCWAnchorY=@StringPart 2 $CCWAnchor
+$CCWArea=0
+$CCWPreviousX=0
+$CCWPreviousY=0
+$CCWIndex=$CCWFirst
+%OSCCWNext
+$CCWIndex=$CCWIndex+1
+@if $CCWIndex>$CCWLast then @Goto %OSCCWChoose
+$CCWXY=@Map.Object[$CCWParcel].Point[$CCWIndex]
+$CCWXY=@ReplaceChar ,.$CCWXY
+$CCWX=@StringPart 1 $CCWXY
+$CCWY=@StringPart 2 $CCWXY
+$CCWX=$CCWX-$CCWAnchorX
+$CCWY=$CCWY-$CCWAnchorY
+; ” Digitals X спр€мована на п≥вн≥ч, Y на сх≥д.
+$CCWArea=@Calc $CCWArea+$CCWPreviousY*$CCWX-$CCWY*$CCWPreviousX
+$CCWPreviousX=$CCWX
+$CCWPreviousY=$CCWY
+@Goto %OSCCWNext
+%OSCCWChoose
+$RESULT=1
+@if $CCWArea<0 then $RESULT=-1
+;
+%Function OSPointKey
+$OSClean=@ReplaceChar ,.$Parameters
+$OSKeyX=@StringPart 1 $OSClean
+$OSKeyY=@StringPart 2 $OSClean
+$OSKeyX=@RoundTo $OSKeyX 3
+$OSKeyY=@RoundTo $OSKeyY 3
+$RESULT=@Assign $OSKeyX $OSKeyY
+;
+%Function OSNeighbourStart
+; «≥ставл€Їмо вершини сум≥жника з вершинами поточного к≥льц€ за XY.
+$OSMatchObj=@StringPart 1/$Parameters
+$OSMatchLength=@StringPart 2/$Parameters
+$OSMatchKeys=@StringPart 3/$Parameters
+$OSMatchCount=@Map.Object[$OSMatchObj].Count
+$OSMatchFirst=0
+$OSFirstIndex=0
+$OSLastIndex=0
+$OSMatchLast=0
+$OSDirection=0
+$OSHits=0
+$OSPointIndex=0
+%OSNeighbourPoint
+$OSPointIndex=$OSPointIndex+1
+@if $OSPointIndex>$OSMatchCount then @Goto %OSNeighbourFinish
+$OSNeighbourRaw=@Map.Object[$OSMatchObj].Point[$OSPointIndex]
+$OSNeighbourKey=@Function OSPointKey $OSNeighbourRaw
+$OSPos=0
+$OSComparePos=0
+%OSNeighbourCompare
+$OSComparePos=$OSComparePos+1
+@if $OSComparePos>$OSMatchLength then @Goto %OSNeighbourComparisonDone
+$OSKeyIndex=$OSComparePos+1
+$OSCompareKey=@StringPart $OSKeyIndex~$OSMatchKeys
+@if "$OSCompareKey"<>"$OSNeighbourKey" then @Goto %OSNeighbourCompare
+$OSPos=$OSComparePos
+%OSNeighbourComparisonDone
+@if ($OSPos<=0) or ($OSPos=$OSMatchLast) then @Goto %OSNeighbourPoint
+@if $OSMatchFirst=0 then {$OSMatchFirst=$OSPos; $OSFirstIndex=$OSPointIndex}
+@if $OSMatchLast>0 then {$OSDelta=$OSPos-$OSMatchLast; @if $OSDelta<0 then $OSDelta=$OSDelta+$OSMatchLength; @if $OSDelta*2>$OSMatchLength then $OSDelta=$OSDelta-$OSMatchLength; $OSDirection=$OSDirection+$OSDelta}
+$OSMatchLast=$OSPos
+$OSLastIndex=$OSPointIndex
+$OSHits=$OSHits+1
+@Goto %OSNeighbourPoint
+%OSNeighbourFinish
+$RESULT=@Assign 0/-/0
+@if $OSHits<2 then @Goto %OSNeighbourReturn
+$OSBegin=$OSMatchFirst
+$OSEnd=$OSMatchLast
+$OSStubIndex=$OSFirstIndex-1
+@if $OSDirection<0 then {$OSBegin=$OSMatchLast; $OSEnd=$OSMatchFirst; $OSStubIndex=$OSLastIndex+1}
+$OSStubPoint=@Assign -
+@if ($OSStubIndex>0) and ($OSStubIndex<=$OSMatchCount) then $OSStubPoint=@Map.Object[$OSMatchObj].Point[$OSStubIndex]
+$RESULT=@Assign $OSBegin/$OSStubPoint/$OSEnd/$OSHits
+%OSNeighbourReturn
+;
+%Function OSLetter
+$OSLetterIndex=@StringPart 1/$Parameters
+$OSLetterIndex=$OSLetterIndex-1
+$OSLetterAlphabet=@StringPart 2/$Parameters
+$OSAlphabetSize=@StringPart 3/$Parameters
+$OSLetterGroup=@Calc Trunc($OSLetterIndex/$OSAlphabetSize)
+$OSLetterChar=@Calc $OSLetterIndex-$OSLetterGroup*$OSAlphabetSize+1
+$OSLetterBase=@StringCopy $OSLetterChar 1 $OSLetterAlphabet
+$RESULT=$OSLetterBase
+@if $OSLetterGroup>0 then $RESULT=@Assign $OSLetterBase$OSLetterGroup
+;

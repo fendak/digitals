@@ -1,0 +1,969 @@
+$EditIndex=$PARAMETERS
+$WtCreating=0
+@If "$EditIndex"="" then @Break
+@If $EditIndex<0 then @Break
+@If $EditIndex>0 then @Goto %WtExisting
+$WtCreating=1
+$WtCenter=@Window.Position
+$WtX=@StringPart 1 $WtCenter
+$WtY=@StringPart 2 $WtCenter
+$EditLayer=@Map.Layers.FindByID 51
+@If $EditLayer<1 then @Goto %WtNewDefaults
+$EditLayerInfo=@Map.Layers.Get $EditLayer
+$EditLayerType=@StringPart 2 $EditLayerInfo
+@If $EditLayerType<>6 then @Break Шар 51 не є текстовим.
+%WtNewDefaults
+$EditWidth=0
+$EditHeight=0
+@Goto %WtDimensions
+%WtExisting
+$EditLayer=@Map.Object[$EditIndex].Layer
+$EditLayerInfo=@Map.Layers.Get $EditLayer
+$EditLayerType=@StringPart 2 $EditLayerInfo
+@If $EditLayerType<>6 then @Break Виділений об’єкт не є текстовим. Редактор не підтримує цей тип об’єкта.
+$EditOptions=@Map.Object[$EditIndex].TableOptions
+@Text[63].Text $EditOptions
+$EditColumns=@Text[63].Count
+$EditWidth=@Text[63].Value Width1
+$EditHeight=@Text[63].Value Height
+@If "$EditWidth"="" then $EditWidth=0
+@If "$EditHeight"="" then $EditHeight=0
+@If $EditColumns>2 then @Break Таблиці з двома або більше колонками не підтримуються. Виберіть одноколонкову таблицю.
+%WtDimensions
+$WtAuto=0
+@If $EditWidth<=0 then {$EditWidth=185000; $WtAuto=1}
+@If $EditHeight<=0 then {$EditHeight=4000; $WtAuto=1}
+$EditMap=@ActivateMap
+@If $WtCreating=0 then $EditObjectID=@Map.Object[$EditIndex].ID
+$EditProgram=@ProgramFolder
+$EditExecutable=$EditProgram\Library\WrappedText\WrappedTextEditor.exe
+$EditInstalled=@FileExists $EditExecutable
+@If $EditInstalled=0 then @Break Не знайдено Library\WrappedText\WrappedTextEditor.exe
+$EditTempFolder=@SpecialWindowsFolder TEMP
+$EditToken=@GenerateGUID64
+$EditInput=$EditTempFolder\DigitalsText-$EditToken.txt
+$EditResult=$EditInput.done
+$EditHeartbeat=$EditInput.alive
+$EditOriginal=@Assign
+@If $WtCreating=0 then $EditOriginal=@Map.Object[$EditIndex].TableText
+@Text[63].Text $EditOriginal
+@If $WtCreating=1 then @Text[63].Clear
+@Text[63].Save $EditInput
+@DisableEvents
+$WtInternalA=@Assign
+@If $EditLayer>0 then $WtInternalA=@Map.Layers.GetAttributes $EditLayer
+$EditFont=@StringPart 8 $WtInternalA
+$EditFontSize=@StringPart 9 $WtInternalA
+$EditFontStyle=@StringPart 10 $WtInternalA
+$EditFontColor=@StringPart 11 $WtInternalA
+@If "$EditFont"="" then $EditFont=Segoe_UI
+@If "$EditFontSize"="" then $EditFontSize=120
+@If "$EditFontStyle"="" then $EditFontStyle=0
+@If "$EditFontColor"="" then $EditFontColor=0
+$EditAlignment=L
+@If $WtCreating=1 then @Goto %WtLaunch
+$EditBuf=@Map.GetObjectParamBuf $EditIndex
+@Text[63].Text $EditBuf
+$EditColsLine=@Text[63].Line[1]
+$EditSpec=@StringPart 3 $EditColsLine
+$EditAlignment=@StringCopy 1 1 $EditSpec
+@If ("$EditAlignment"<>"L") AND ("$EditAlignment"<>"C") AND ("$EditAlignment"<>"R") AND ("$EditAlignment"<>"W") then $EditAlignment=L
+%WtLaunch
+$WtInputWidth=$EditWidth
+@If $WtAuto=1 then $WtInputWidth=0-$EditWidth
+$EditProcess=@Run "$EditExecutable" "$EditInput" $WtInputWidth $EditHeight "$EditFont" $EditFontSize $EditFontStyle $EditAlignment $EditFontColor
+@If $EditProcess<=32 then {@EnableEvents; @DeleteFile $EditInput; @Break Не вдалося запустити редактор тексту.}
+; Wait for the editor as long as its window still responds.
+$EditPreviewMap=0
+$EditPreviewRequest=$EditInput.wrap
+$EditPreviewReply=$EditInput.wrapped
+$EditPreviewPending=$EditInput.wrapped.tmp
+$EditLastPulse=0
+$EditIdle=0
+$EditDone=0
+@While ($EditDone=0) AND ($EditIdle<80) %EditFinished
+@Wait 250
+$EditDone=@FileExists $EditResult
+$EditAlive=@FileExists $EditHeartbeat
+$EditIdle=$EditIdle+1
+@If $EditAlive=1 then {@Text[63].Load $EditHeartbeat; $EditPulse=@Text[63].Line[1]; @If $EditPulse<>$EditLastPulse then {$EditIdle=0; $EditLastPulse=$EditPulse}}
+$EditPreviewReady=@FileExists $EditPreviewRequest
+@If ($EditDone=1) OR ($EditPreviewReady<>1) then @Goto %WtPreviewDone
+@If $EditPreviewMap>0 then @Goto %WtPreviewWrite
+$EditPreviewName=$EditTempFolder\WTPreview-$EditToken.dmf
+$EditPreviewMap=@FileNew $EditPreviewName
+@ActivateMap $EditMap
+@If $EditPreviewMap<1 then @Goto %WtPreviewDone
+@If $WtCreating=0 then @Goto %WtCopyExisting
+@ActivateMap $EditPreviewMap
+$WtPL=@Map.Layers.FindByID 51
+@If $WtPL=0 then $WtPL=@Map.Layers.Add 51 6 Текст
+$EditPreviewObject=@Map.NewObject $WtPL
+@Map.Object[$EditPreviewObject].Add 1000 1000 0
+@ActivateMap $EditMap
+@Goto %WtPreviewLayerSetup
+%WtCopyExisting
+@Text[54].Clear
+$EditPreviewSel=0
+%WtPreviewSelect
+$EditPreviewSel=@Map.NextSelected $EditPreviewSel
+@If $EditPreviewSel<1 then @Goto %WtPreviewCopy
+@Text[54].Add $EditPreviewSel
+@Goto %WtPreviewSelect
+%WtPreviewCopy
+@Map.DeselectAll
+@Map.SelectObject $EditIndex
+@CopyToMap $EditPreviewMap
+@Map.DeselectAll
+$EditPreviewSelCount=@Text[54].Count
+@If $EditPreviewSelCount>0 then @For $EditPreviewIx=1,$EditPreviewSelCount {$EditPreviewSel=@Text[54].Line[$EditPreviewIx]; @Map.SelectObject $EditPreviewSel}
+$EditPreviewObject=@Map[$EditPreviewMap].Count
+@If $EditPreviewObject<1 then {@CloseMap $EditPreviewMap; $EditPreviewMap=0; @Goto %WtPreviewDone}
+%WtPreviewLayerSetup
+$EditPreviewLayer=@Map[$EditPreviewMap].Object[$EditPreviewObject].Layer
+$EditPreviewAttrs=@Map[$EditPreviewMap].Layers.GetAttributes $EditPreviewLayer
+$WtInternalP1=@StringPart 1 $EditPreviewAttrs
+$WtInternalP2=@StringPart 2 $EditPreviewAttrs
+$WtInternalP3=@StringPart 3 $EditPreviewAttrs
+$WtInternalP4=@StringPart 4 $EditPreviewAttrs
+$WtInternalP5=@StringPart 5 $EditPreviewAttrs
+$WtInternalP6=@StringPart 6 $EditPreviewAttrs
+$WtInternalP7=@StringPart 7 $EditPreviewAttrs
+%WtPreviewWrite
+@Text[55].Load $EditPreviewRequest
+@DeleteFile $EditPreviewRequest
+$WtInternalW=@Text[55].Line[1]
+$WtInternalH=@Text[55].Line[2]
+$WtInternalFN=@Text[55].Line[3]
+$WtInternalFS=@Text[55].Line[4]
+$WtInternalFT=@Text[55].Line[5]
+$WtInternalFC=@Text[55].Line[6]
+@Text[55].Delete 1-6
+$EditPreviewText=@Text[55].Text
+@Map[$EditPreviewMap].Layers.SetAttributes $EditPreviewLayer $WtInternalP1 $WtInternalP2 $WtInternalP3 $WtInternalP4 $WtInternalP5 $WtInternalP6 $WtInternalP7 $WtInternalFN $WtInternalFS $WtInternalFT $WtInternalFC
+@Map[$EditPreviewMap].Object[$EditPreviewObject].TableText $EditPreviewText
+@Map[$EditPreviewMap].Object[$EditPreviewObject].TableOptions Height=$WtInternalH|Width1=$WtInternalW
+$EditPreviewText=@Map[$EditPreviewMap].Object[$EditPreviewObject].TableText
+@Text[55].Text $EditPreviewText
+@Text[55].Save $EditPreviewPending
+@RenameFile $EditPreviewPending|$EditPreviewReply
+%WtPreviewDone
+%EditFinished
+@If $EditPreviewMap>0 then {@CloseMap $EditPreviewMap; @ActivateMap $EditMap}
+@DeleteFile $EditPreviewRequest
+@DeleteFile $EditPreviewReply
+@DeleteFile $EditPreviewPending
+@EnableEvents
+$EditAction=error
+@If $EditDone=1 then {@Text[63].Load $EditResult; $EditAction=@Text[63].Line[1]; @If ("$EditAction"="save") OR ("$EditAction"="size") then {$EditNewWidth=@Text[63].Line[2]; $EditNewHeight=@Text[63].Line[3]; $EditNewAlignment=@Text[63].Line[4]; $EditFontChanged=@Text[63].Line[5]; $EditNewFont=@Text[63].Line[6]; $EditNewFontSize=@Text[63].Line[7]; $EditNewFontStyle=@Text[63].Line[8]; $EditNewFontColor=@Text[63].Line[9]; @Text[63].Delete 1-9}; $EditNewText=@Text[63].Text; @DeleteFile $EditResult}
+@If $EditAlive=1 then @DeleteFile $EditHeartbeat
+$WtCleanFile=$EditInput.clean
+$WtCleanExists=@FileExists $WtCleanFile
+@If ("$EditAction"="cancel") AND ($WtCleanExists=1) then {$EditNewWidth=$EditWidth; $EditNewHeight=$EditHeight; $EditNewAlignment=$EditAlignment; $EditFontChanged=0; $EditAction=size}
+@If ("$EditAction"="size") AND ($WtCleanExists=1) then {@Text[63].Load $WtCleanFile; $EditNewText=@Text[63].Text; $EditAction=save}
+@If $WtCleanExists=1 then @DeleteFile $WtCleanFile
+@DeleteFile $EditInput
+@If "$EditAction"="cancel" then @Break
+@If ("$EditAction"<>"save") AND ("$EditAction"<>"size") then @Break Редактор не повернув текст. Об’єкт залишився без змін.
+$EditActiveMap=@ActivateMap
+@If $EditActiveMap<>$EditMap then @Break
+@If $WtCreating=0 then @Goto %WtExistingCheck
+@If "$EditAction"<>"save" then @Break
+$WtContent=@TrimText $EditNewText
+$WtContentLen=@StringLength $WtContent
+@If $WtContentLen<1 then @Break
+@Map.Undo.StartOperationGroup
+@If $EditLayer=0 then $EditLayer=@Map.Layers.Add 51 6 Текст
+@If $EditLayer<1 then @Break
+$EditIndex=@Map.NewObject $EditLayer
+@If $EditIndex<1 then @Break
+@Map.Object[$EditIndex].Add $WtX $WtY 0
+$WtLF=@Char 10
+$WtCR=@Char 13
+$WtBell=@Char 7
+$WtHead=@Assign COLS 1 L+$EditNewWidth$WtLF
+$WtRow=@Assign ROWHEIGHT $EditNewHeight$WtLF
+$WtRows=@Assign ROWS 1$WtLF
+$WtNoHead=@Assign NOHEADER$WtBell
+@Map.SetObjectParamBuf $EditIndex$WtCR$WtLF$WtHead$WtRow$WtRows$WtNoHead$EditNewText
+@Map.SelectObject $EditIndex
+@Goto %WtApplyFont
+%WtExistingCheck
+$EditCount=@Map.Count
+@If $EditIndex>$EditCount then @Break
+$EditCurrentID=@Map.Object[$EditIndex].ID
+@If $EditCurrentID<>$EditObjectID then @Break
+@Map.Undo.StartOperationGroup
+@Map.Undo.SaveObject $EditIndex
+%WtApplyFont
+@If $EditFontChanged<>1 then @Goto %WtAfterFont
+$EditLayer=@Map.Object[$EditIndex].Layer
+$WtInternalA=@Assign
+@If $EditLayer>0 then $WtInternalA=@Map.Layers.GetAttributes $EditLayer
+$WtInternalA1=@StringPart 1 $WtInternalA
+$WtInternalA2=@StringPart 2 $WtInternalA
+$WtInternalA3=@StringPart 3 $WtInternalA
+$WtInternalA4=@StringPart 4 $WtInternalA
+$WtInternalA5=@StringPart 5 $WtInternalA
+$WtInternalA6=@StringPart 6 $WtInternalA
+$WtInternalA7=@StringPart 7 $WtInternalA
+@Map.Layers.SetAttributes $EditLayer $WtInternalA1 $WtInternalA2 $WtInternalA3 $WtInternalA4 $WtInternalA5 $WtInternalA6 $WtInternalA7 $EditNewFont $EditNewFontSize $EditNewFontStyle $EditNewFontColor
+%WtAfterFont
+@If "$EditAction"="save" then @Map.Object[$EditIndex].TableText $EditNewText
+@Map.Object[$EditIndex].TableOptions Height=$EditNewHeight|Width1=$EditNewWidth
+@If "$EditNewAlignment"="$EditAlignment" then @Goto %WtAfterAlignment
+@If ("$EditNewAlignment"<>"L") AND ("$EditNewAlignment"<>"C") AND ("$EditNewAlignment"<>"R") AND ("$EditNewAlignment"<>"W") then @Goto %WtAfterAlignment
+$EditBuf=@Map.GetObjectParamBuf $EditIndex
+@Text[63].Text $EditBuf
+$EditColsLine=@Text[63].Line[1]
+$EditKey=@StringPart 1 $EditColsLine
+$EditColsCount=@StringPart 2 $EditColsLine
+@If ("$EditKey"<>"COLS") OR ($EditColsCount<>1) then @Goto %WtAfterAlignment
+$EditSpec=@StringPart 3 $EditColsLine
+$EditSpecLen=@StringLength $EditSpec
+$EditSpecTail=@StringCopy 2 $EditSpecLen $EditSpec
+$EditColsLen=@StringLength $EditColsLine
+$EditBufLen=@StringLength $EditBuf
+$EditFrom=$EditColsLen+1
+$EditBufTail=@StringCopy $EditFrom $EditBufLen $EditBuf
+$EditPatched=@Assign COLS 1 $EditNewAlignment$EditSpecTail$EditBufTail
+$EditCR=@Char 13
+$EditLF=@Char 10
+@Map.SetObjectParamBuf $EditIndex$EditCR$EditLF$EditPatched
+%WtAfterAlignment
+@Map.RefreshObject $EditIndex
+@Window.Refresh
+
+; Reflow the current explanatory-note page with its saved block dimensions.
+$RESULT=ignored
+$WtLayoutObject=$EditIndex
+$WtLayoutCount=@Map.Count
+@If ($WtLayoutObject<1) OR ($WtLayoutObject>$WtLayoutCount) then @Break
+$WtLayoutName=@Map.ClearShortFilename
+$WtLayoutMarker=@StringPos Поясн|$WtLayoutName
+@If $WtLayoutMarker<1 then @Break
+$WtLayoutPageAt=$WtLayoutMarker+5
+$WtLayoutPage=@StringCopy $WtLayoutPageAt 1 $WtLayoutName
+@If ($WtLayoutPage<1) OR ($WtLayoutPage>6) then @Break
+$WtLayoutMode=@Map.TempString
+@If "$WtLayoutMode"="1" then @Break
+$WtLayoutProps=@Map.GetProperties
+@Text[59].Text $WtLayoutProps
+$WtLayoutCorner1=@Text[59].Line[2]
+$WtLayoutCorner3=@Text[59].Line[4]
+@If ("$WtLayoutCorner1"<>"0 0") OR ("$WtLayoutCorner3"<>"297 210") then @Break
+
+@Text[59].Clear
+$WtLayoutHasEdited=0
+$WtLayoutNeeded=0
+$WtLayoutGap=0.15
+$WtLayoutTop=292
+$WtLayoutBottom=16.7
+$WtLayoutIndex=1
+@While $WtLayoutIndex<=$WtLayoutCount %WtLayoutCollectEnd
+$WtLayoutLayer=@Map.Object[$WtLayoutIndex].LayerID
+@If ($WtLayoutLayer<1) OR (($WtLayoutLayer>6) AND ($WtLayoutLayer<>12459)) OR ($WtLayoutLayer=5) then @Goto %WtLayoutCollectNext
+$WtLayoutDeleted=@Map.Object[$WtLayoutIndex].Deleted
+$WtLayoutPoints=@Map.Object[$WtLayoutIndex].Count
+@If ($WtLayoutDeleted=1) OR ($WtLayoutPoints<3) then @Goto %WtLayoutCollectNext
+@If $WtLayoutLayer=12459 then {$WtLayoutRestriction=@Map.Object[$WtLayoutIndex].TableText; $WtLayoutRestriction=@TrimText $WtLayoutRestriction; $WtLayoutRestrictionLength=@StringLength $WtLayoutRestriction; @If $WtLayoutRestrictionLength=0 then @Goto %WtLayoutCollectNext}
+$WtLayoutX=@Map.Object[$WtLayoutIndex].Point[1].X
+$WtLayoutLow=@Map.Object[$WtLayoutIndex].Point[3].X
+$WtLayoutHeight=$WtLayoutX-$WtLayoutLow
+@If ($WtLayoutHeight<=0) OR ($WtLayoutX<0) OR ($WtLayoutX>297) then @Goto %WtLayoutCollectNext
+$WtLayoutKey=1000000+$WtLayoutX*1000
+$WtLayoutKey=@RoundTo $WtLayoutKey 0
+@Text[59].Add $WtLayoutKey~$WtLayoutIndex
+$WtLayoutNeeded=$WtLayoutNeeded+$WtLayoutHeight
+@If $WtLayoutIndex=$WtLayoutObject then $WtLayoutHasEdited=1
+%WtLayoutCollectNext
+$WtLayoutIndex=$WtLayoutIndex+1
+%WtLayoutCollectEnd
+$WtLayoutBlocks=@Text[59].Count
+@If $WtLayoutHasEdited=0 then @Break
+$WtLayoutRequired=$WtLayoutNeeded+($WtLayoutBlocks-1)*$WtLayoutGap
+$WtLayoutCapacity=$WtLayoutTop-$WtLayoutBottom
+@If $WtLayoutRequired>$WtLayoutCapacity then @Goto %WtLayoutOverflow
+
+@Text[59].Sort -
+$WtLayoutCursor=$WtLayoutTop
+$WtLayoutRow=1
+@DisableEvents
+@Map.BeginUpdate
+@While $WtLayoutRow<=$WtLayoutBlocks %WtLayoutPlaced
+$WtLayoutEntry=@Text[59].Line[$WtLayoutRow]
+$WtLayoutIndex=@StringPart 2~$WtLayoutEntry
+$WtLayoutX=@Map.Object[$WtLayoutIndex].Point[1].X
+$WtLayoutLow=@Map.Object[$WtLayoutIndex].Point[3].X
+$WtLayoutShift=$WtLayoutCursor-$WtLayoutX
+@If Abs($WtLayoutShift)>0.001 then {@Map.Undo.SaveObject $WtLayoutIndex; @Map.Object[$WtLayoutIndex].Move $WtLayoutShift 0}
+$WtLayoutCursor=$WtLayoutCursor-($WtLayoutX-$WtLayoutLow)-$WtLayoutGap
+$WtLayoutRow=$WtLayoutRow+1
+%WtLayoutPlaced
+@Map.EndUpdate
+@EnableEvents
+$RESULT=ok
+
+@Break
+
+%WtLayoutOverflow
+; 1 = увімкнено, 0 = вимкнено
+$TransferPages=1
+$ResizeRows=1
+$TempInteger=@Map.TempString
+@if $TempInteger=1 then @Goto %OnChangeBezScr
+$ZzEdited=$EditIndex
+@If $ZzEdited<1 then @Goto %OnChangeBezScr
+$ZzEditedLayer=@Map.Object[$ZzEdited].LayerID
+@If ($ZzEditedLayer<1) OR (($ZzEditedLayer>6) AND ($ZzEditedLayer<>12459)) OR ($ZzEditedLayer=5) then @Goto %OnChangeBezScr
+$ZzGeneration=0
+; Layout for Poyasn1-Poyasn6, A4.
+$RESULT=ignored
+$ZzHome=@ActivateMap
+@Text[49].Clear
+$ZzFile=@Map.FileName
+$ZzBase=@Map.ClearShortFilename
+$ZzNameMarker=@StringPos Поясн|$ZzBase
+@If $ZzNameMarker<1 then @Break
+$ZzNameEnd=$ZzNameMarker+4
+$ZzPrefix=@StringCopy 1 $ZzNameEnd $ZzBase
+$ZzLength=@StringLength $ZzBase
+$ZzPageAt=$ZzNameEnd+1
+@If $ZzLength<$ZzPageAt then @Break
+$ZzHomePage=@StringCopy $ZzPageAt 1 $ZzBase
+@If ($ZzHomePage<1) OR ($ZzHomePage>6) then @Break
+$ZzSuffixAt=$ZzPageAt+1
+$ZzSuffix=@StringCopy $ZzSuffixAt $ZzLength $ZzBase
+$ZzAlias=0
+@If ("$ZzSuffix"="") OR ("$ZzSuffix"=" (gps)") OR ("$ZzSuffix"=" (поділ)") OR ("$ZzSuffix"=" (об'єднання)") then $ZzAlias=1
+$ZzChosenThird=
+$ZzMarker=2700000
+$ZzFamily=$ZzMarker+$ZzHome*10
+$ZzFirst=$ZzHomePage
+$ZzFolder=@ExtractFilePath $ZzFile
+@If $ZzGeneration=1 then $ZzFirst=1
+$ZzTop=292
+$ZzBottom=16.7
+$ZzStep=5.6
+$ZzGap=0.15
+$ZzTolerance=352.778
+$ZzCapacity=$ZzTop-$ZzBottom
+$ZzOpenTried=0
+$ZzVariant=
+$ZzAskFromPlan=0
+%OnChangeRescanSiblings
+@Text[55].Clear
+$ZzPg=1
+@While $ZzPg<=6 %OnChangeFlowMapped
+$ZzMap=0
+@If $ZzPg<$ZzFirst then @Goto %OnChangeFlowAddMap
+$ZzPath=@Assign $ZzFolder$ZzPrefix$ZzPg$ZzSuffix.dmf
+$ZzVariantLen=@StringLength $ZzVariant
+@If $ZzVariantLen>0 then {$ZzAlt=@Assign $ZzVariant$ZzPrefix$ZzPg$ZzSuffix.dmf; $ZzAltExists=@FileExists $ZzAlt; @If $ZzAltExists=1 then $ZzPath=$ZzAlt}
+$ZzChosenLen=@StringLength $ZzChosenThird
+@If ($ZzPg=3) AND ($ZzChosenLen>0) then $ZzPath=$ZzChosenThird
+@If $ZzPg=$ZzHomePage then $ZzPath=$ZzFile
+$ZzMapCount=@MapCount
+@For $ZzScan=1,$ZzMapCount {$ZzName=@Map[$ZzScan].FileName; @If "$ZzName"="$ZzPath" then $ZzMap=$ZzScan}
+@If $ZzMap>0 then @Goto %OnChangeAliasMapped
+@If $ZzAlias=0 then @Goto %OnChangeAliasMapped
+$ZzAliasFolder=@ExtractFilePath $ZzPath
+$ZzAliasCount=0
+$ZzAliasSeen=0
+$ZzAliasBase=@Assign $ZzAliasFolder$ZzPrefix$ZzPg
+$ZzAliasPlain=@Assign $ZzAliasBase.dmf
+$ZzAliasGps=@Assign $ZzAliasBase (gps).dmf
+$ZzAliasSplit=@Assign $ZzAliasBase (поділ).dmf
+$ZzAliasJoin=@Assign $ZzAliasBase (об'єднання).dmf
+@For $ZzAliasIndex=1,$ZzMapCount {$ZzAliasFile=@Map[$ZzAliasIndex].FileName; @If ("$ZzAliasFile"="$ZzAliasPlain") OR ("$ZzAliasFile"="$ZzAliasGps") OR ("$ZzAliasFile"="$ZzAliasSplit") OR ("$ZzAliasFile"="$ZzAliasJoin") then {$ZzAliasCount=$ZzAliasCount+1; $ZzAliasSeen=$ZzAliasIndex}}
+@If $ZzAliasCount=1 then $ZzMap=$ZzAliasSeen
+%OnChangeAliasMapped
+@If $ZzGeneration=0 then @Goto %OnChangeFlowCheckSchema
+@If $ZzMap>0 then @Goto %OnChangeFlowCheckSchema
+$ZzPendingTag=2600700+$ZzPg
+$ZzWantedBase=@Assign $ZzPrefix$ZzPg$ZzSuffix
+@For $ZzScan=1,$ZzMapCount {$ZzSeen=@Map[$ZzScan].TempInteger; $ZzName=@Map[$ZzScan].ClearShortFilename; @If ($ZzSeen=$ZzPendingTag) AND ("$ZzName"="$ZzWantedBase") then $ZzMap=$ZzScan}
+%OnChangeFlowCheckSchema
+@If $ZzMap<1 then @Goto %OnChangeFlowAddMap
+$ZzSchema=@Map[$ZzMap].Layers.FindByID ID2
+@If $ZzSchema>0 then @Goto %OnChangeFlowAddMap
+@If ($ZzGeneration=0) AND ($ZzVariantLen=0) then {$ZzMap=0; @Goto %OnChangeFlowAddMap}
+@ActivateMap $ZzMap
+@DisableEvents
+@Map.BeginUpdate
+$ZzStyle=@Map.Layers.Add 1 6 Жирний
+@Map.Layers.SetAttributes $ZzStyle 0 5 0 10 1 16777215 0 Times_New_Roman 120 1 -16777208
+$ZzStyle=@Map.Layers.Add 2 6 Звичайний текст
+@Map.Layers.SetAttributes $ZzStyle 0 5 0 10 1 16777215 0 Times_New_Roman 120 0 -16777208
+$ZzStyle=@Map.Layers.Add 3 6 Заголовок
+@Map.Layers.SetAttributes $ZzStyle 0 5 0 10 1 16777215 0 Times_New_Roman 140 1 -16777208
+$ZzStyle=@Map.Layers.FindByID ID12459
+@If $ZzStyle<1 then $ZzStyle=@Map.Layers.Add 12459 6 Таблиця
+@Map.Layers.SetAttributes $ZzStyle 0 0 0 10 1 16777215 0 Bookman_Old_Style 70 0 -16777208
+$ZzStyle=@Map.Layers.Add 6 6 Резерв — курсив
+@Map.Layers.SetAttributes $ZzStyle 0 5 0 10 1 16777215 0 Times_New_Roman 120 2 -16777208
+$ZzOldCount=@Map.Count
+@For $ZzOldObj=1,$ZzOldCount {$ZzOldID=@Map.Object[$ZzOldObj].LayerID; $ZzOldLayer=@Map.Object[$ZzOldObj].Layer; $ZzDef=@Map.Layers.Get $ZzOldLayer; $ZzType=@StringPart 2 $ZzDef; @If $ZzType=6 then {$ZzAttr=@Map.Layers.GetAttributes $ZzOldLayer; $ZzSize=@StringPart 9 $ZzAttr; $ZzFontStyle=@StringPart 10 $ZzAttr; $ZzNewID=2; @If $ZzFontStyle=1 then $ZzNewID=1; @If $ZzSize=140 then $ZzNewID=3; @If $ZzOldID=12459 then $ZzNewID=12459; @Map.Object[$ZzOldObj].LayerID $ZzNewID}}
+@Map.EndUpdate
+@EnableEvents
+@ActivateMap $ZzHome
+%OnChangeFlowAddMap
+@Text[55].Add $ZzMap
+$ZzPg=$ZzPg+1
+%OnChangeFlowMapped
+$ZzFirst=$ZzHomePage
+@If $ZzGeneration=0 then @Goto %OnChangeFlowGroupReady
+%OnChangeFlowPrevious
+$ZzPrev=$ZzFirst-1
+@If $ZzPrev<1 then @Goto %OnChangeFlowGroupReady
+$ZzPrevMap=@Text[55].Line[$ZzPrev]
+@If $ZzPrevMap<1 then @Goto %OnChangeFlowGroupReady
+$ZzFirst=$ZzPrev
+@Goto %OnChangeFlowPrevious
+%OnChangeFlowGroupReady
+
+@Text[60].Clear
+$ZzNowRows=0
+$ZzNowFixed=0
+$ZzNowBlocks=0
+$ZzFuture=0
+$ZzPg=$ZzFirst
+@While $ZzPg<=6 %OnChangeFlowReadDone
+$ZzMap=@Text[55].Line[$ZzPg]
+@If $ZzMap=0 then @Goto %OnChangeFlowReadDone
+@Text[61].Clear
+$ZzN=@Map[$ZzMap].Count
+$ZzObj=1
+@While $ZzObj<=$ZzN %OnChangeFlowOrdered
+$ZzLayer=@Map[$ZzMap].Object[$ZzObj].LayerID
+$ZzIsDeleted=@Map[$ZzMap].Object[$ZzObj].Deleted
+@If ($ZzLayer<1) OR (($ZzLayer>6) AND ($ZzLayer<>12459)) OR ($ZzLayer=5) OR ($ZzIsDeleted=1) then @Goto %OnChangeFlowReadObjectNext
+@If $ZzMap<>$ZzHome then @Goto %OnChangeFlowCheckPoints
+$ZzDeleting=@Text[49].IndexOf $ZzObj
+@If $ZzDeleting>0 then @Goto %OnChangeFlowReadObjectNext
+%OnChangeFlowCheckPoints
+$ZzPoints=@Map[$ZzMap].Object[$ZzObj].Count
+@If $ZzLayer<>12459 then @Goto %OnChangeFlowKeepNonempty
+$ZzRestrText=@Map[$ZzMap].Object[$ZzObj].TableText
+$ZzRestrText=@TrimText $ZzRestrText
+$ZzRestrLength=@StringLength $ZzRestrText
+@If $ZzRestrLength>0 then @Goto %OnChangeFlowKeepNonempty
+@Goto %OnChangeFlowReadObjectNext
+%OnChangeFlowKeepNonempty
+%OnChangeEndTrimmed
+@If $ZzPoints<3 then @Goto %OnChangeFlowReadObjectNext
+$ZzX=@Map[$ZzMap].Object[$ZzObj].Point[1].X
+$ZzLow=@Map[$ZzMap].Object[$ZzObj].Point[3].X
+$ZzHeight=$ZzX-$ZzLow
+@If $ZzHeight<=0 then @Goto %OnChangeFlowReadObjectNext
+$ZzOpt=@Map[$ZzMap].Object[$ZzObj].TableOptions
+@Text[62].Text $ZzOpt
+$ZzUnit=@Text[62].Value Height
+$ZzWidth=@Text[62].Value Width1
+$ZzCols=@Text[62].Count
+$ZzRows=0
+$ZzFixed=$ZzHeight
+@If ($ZzLayer<>3) AND ($ZzLayer<>12459) AND ($ZzCols=2) AND ($ZzUnit>0) AND ($ZzWidth>0) then {$ZzRawRows=$ZzHeight*1000/$ZzUnit; $ZzRows=@RoundTo $ZzRawRows 0; $ZzFixed=0}
+@If $ResizeRows=0 then {$ZzRows=0; $ZzFixed=$ZzHeight}
+$ZzKey=1000000+$ZzX*1000
+$ZzKey=@RoundTo $ZzKey 0
+@Text[61].Add $ZzKey~$ZzPg~$ZzMap~$ZzObj~$ZzRows~$ZzFixed~$ZzLayer
+@If $ZzPg=$ZzFirst then {$ZzNowRows=$ZzNowRows+$ZzRows; $ZzNowFixed=$ZzNowFixed+$ZzFixed; $ZzNowBlocks=$ZzNowBlocks+1} else $ZzFuture=1
+%OnChangeFlowReadObjectNext
+$ZzObj=$ZzObj+1
+%OnChangeFlowOrdered
+@Text[61].Sort -
+@Text[60].Append Text[61]
+%OnChangeFlowReadNext
+$ZzPg=$ZzPg+1
+%OnChangeFlowReadDone
+$ZzLastLoaded=$ZzPg-1
+$ZzCount=@Text[60].Count
+@If $ZzCount=0 then @Break
+$ZzDupCount=0
+$ZzWanted=5600
+@If $ZzNowRows>0 then $ZzWanted=@Calc Trunc(($ZzCapacity-$ZzNowFixed-($ZzNowBlocks-1)*$ZzGap)*1000/$ZzNowRows)
+$ZzDeviation=Abs($ZzWanted-5600)
+@If ($ZzGeneration=0) AND ($TransferPages=1) AND ($ZzOpenTried=0) AND ($ZzDeviation>$ZzTolerance) AND ($ZzFuture=0) then @Goto %OnChangeAskSiblings
+%OnChangeAfterSiblingCheck
+$ZzLocal=0
+@If ($ZzNowBlocks>0) AND ($ZzFuture=0) AND ($ZzWanted>=5600) then {$ZzLocal=1; $ZzWanted=5600}
+@If ($ZzNowRows=0) AND ($ZzFuture=1) then $ZzLocal=0
+@If $TransferPages=0 then $ZzLocal=1
+@Goto %OnChangeFlowRedistribute
+
+@Text[57].Clear
+$ZzRec=1
+@While $ZzRec<=$ZzNowBlocks %OnChangeFlowLocalDone
+$ZzLine=@Text[60].Line[$ZzRec]
+$ZzMap=@StringPart 3~$ZzLine
+$ZzObj=@StringPart 4~$ZzLine
+@Text[57].Add $ZzFirst~$ZzMap~$ZzObj~0~0~1
+$ZzRec=$ZzRec+1
+%OnChangeFlowLocalDone
+$ZzLastPage=$ZzFirst
+@Goto %OnChangeFlowStartApply
+
+%OnChangeFlowRedistribute
+$ZzLocal=0
+@Text[57].Clear
+$ZzDest=$ZzFirst
+$ZzFree=$ZzCapacity
+$ZzOnPage=0
+$ZzRec=1
+@While $ZzRec<=$ZzCount %OnChangeFlowPlanDone
+$ZzLine=@Text[60].Line[$ZzRec]
+$ZzOrigin=@StringPart 2~$ZzLine
+$ZzSource=@StringPart 3~$ZzLine
+$ZzObj=@StringPart 4~$ZzLine
+$ZzRows=@StringPart 5~$ZzLine
+$ZzFixed=@StringPart 6~$ZzLine
+$ZzLayer=@StringPart 7~$ZzLine
+$ZzBlockStep=$ZzStep
+@If $ZzRows>0 then {$ZzBlockOptions=@Map[$ZzSource].Object[$ZzObj].TableOptions; @Text[62].Text $ZzBlockOptions; $ZzBlockUnit=@Text[62].Value Height; @If $ZzBlockUnit>0 then $ZzBlockStep=$ZzBlockUnit/1000}
+$ZzRaw=
+$ZzStart=0
+$ZzKeep=0
+%OnChangeFlowFitBlock
+$ZzNeed=$ZzRows*$ZzBlockStep+$ZzFixed
+$ZzPad=0
+@If $ZzOnPage>0 then $ZzPad=$ZzGap
+$ZzNeed=$ZzNeed+$ZzPad
+$ZzWithNext=$ZzNeed
+@If ($ZzLayer=1) AND ($ZzRec<$ZzCount) then $ZzWithNext=$ZzWithNext+$ZzStep+$ZzGap
+@If ($ZzWithNext<=$ZzFree) OR (($ZzOnPage=0) AND ($ZzNeed<=$ZzFree)) then @Goto %OnChangeFlowWhole
+@If ($ZzLayer<>2) AND ($ZzLayer<>6) then @Goto %OnChangeFlowNextPage
+$ZzTake=@Calc Trunc(($ZzFree-$ZzPad)/$ZzBlockStep)
+@If ($ZzTake<1) OR ($ZzTake>=$ZzRows) then @Goto %OnChangeFlowNextPage
+@If $ZzStart=0 then {$ZzRaw=@Map[$ZzSource].Object[$ZzObj].TableText; $ZzRawSize=@StringLength $ZzRaw; $ZzStart=1}
+$ZzAt=$ZzStart
+$ZzSep=0
+$ZzSafeEnd=$ZzRawSize-2
+@While $ZzAt<$ZzSafeEnd %OnChangeFlowFoundBreak
+$ZzPair=@StringCopy $ZzAt 2 $ZzRaw
+$ZzHash=@StringMD5 $ZzPair
+@If ("$ZzHash"="7d010443693eec253a121e2aa2ba177c") OR ("$ZzHash"="81051bcc2cf1bedf378224b0a93e2877") then @Goto %OnChangeFlowSeparator
+$ZzAt=$ZzAt+1
+@Goto %OnChangeFlowScanContinue
+%OnChangeFlowSeparator
+$ZzSep=$ZzSep+1
+@If $ZzSep=$ZzTake then @Goto %OnChangeFlowFoundBreak
+$ZzAt=$ZzAt+2
+%OnChangeFlowScanContinue
+%OnChangeFlowFoundBreak
+@If $ZzSep<>$ZzTake then @Goto %OnChangeFlowNextPage
+$ZzSpan=$ZzAt-$ZzStart
+@If $ZzSpan<1 then @Goto %OnChangeFlowNextPage
+@If ($ZzKeep=0) AND ($ZzOrigin=$ZzDest) then $ZzKeep=1
+@Text[57].Add $ZzDest~$ZzSource~$ZzObj~$ZzStart~$ZzSpan~$ZzKeep
+$ZzStart=$ZzAt+2
+$ZzRows=$ZzRows-$ZzTake
+$ZzOnPage=$ZzOnPage+1
+$ZzKeep=2
+@Goto %OnChangeFlowNextPage
+
+%OnChangeFlowNextPage
+@If $ZzOnPage=0 then @Goto %OnChangeFlowLimit
+$ZzDest=$ZzDest+1
+@If $ZzDest>6 then @Goto %OnChangeFlowLimit
+$ZzNext=@Text[55].Line[$ZzDest]
+@If $ZzNext>0 then @Goto %OnChangeFlowDestinationReady
+@If ($ZzGeneration=0) OR ($ZzDest<>6) OR ($ZzLastLoaded<>5) then @Goto %OnChangeFlowMissing
+$ZzAskFromPlan=1
+@If ($ZzGeneration=0) AND ($TransferPages=1) then @Goto %OnChangeAskSiblings
+$ZzPath=@Assign $ZzFolder$ZzPrefix$ZzDest$ZzSuffix.dmf
+$ZzExists=@FileExists $ZzPath
+@If $ZzExists=1 then @Goto %OnChangeFlowMissing
+$ZzAskFromPlan=1
+@If ($ZzGeneration=0) AND ($TransferPages=1) then @Goto %OnChangeAskSiblings
+%OnChangeFlowDestinationReady
+$ZzFree=$ZzCapacity
+$ZzOnPage=0
+@Goto %OnChangeFlowFitBlock
+
+%OnChangeFlowWhole
+$ZzSpan=0
+@If $ZzStart>0 then $ZzSpan=$ZzRawSize-$ZzStart+1
+$ZzUse=0
+@If ($ZzKeep=0) AND ($ZzOrigin=$ZzDest) then $ZzUse=1
+@Text[57].Add $ZzDest~$ZzSource~$ZzObj~$ZzStart~$ZzSpan~$ZzUse
+$ZzFree=$ZzFree-$ZzNeed
+$ZzOnPage=$ZzOnPage+1
+$ZzRec=$ZzRec+1
+%OnChangeFlowPlanDone
+$ZzLastPage=$ZzDest
+
+%OnChangeFlowStartApply
+@Text[56].Clear
+@Text[58].Clear
+$ZzNewPage=0
+$ZzCreateFailed=0
+$ZzLastOpen=$ZzLastPage
+@If ($ZzLocal=0) AND ($ZzLastLoaded>$ZzLastOpen) then $ZzLastOpen=$ZzLastLoaded
+$ZzPg=$ZzFirst
+@DisableEvents
+@While $ZzPg<=$ZzLastOpen %OnChangeFlowPagesReady
+$ZzTarget=@Text[55].Line[$ZzPg]
+@If $ZzTarget>0 then @Goto %OnChangeFlowStoreTarget
+@If $ZzPg>$ZzLastPage then @Goto %OnChangeFlowStoreTarget
+$ZzPath=@Assign $ZzFolder$ZzPrefix$ZzPg$ZzSuffix.dmf
+$ZzVariantLen=@StringLength $ZzVariant
+@If $ZzVariantLen>0 then {$ZzAlt=@Assign $ZzVariant$ZzPrefix$ZzPg$ZzSuffix.dmf; $ZzAltExists=@FileExists $ZzAlt; @If $ZzAltExists=1 then $ZzPath=$ZzAlt}
+$ZzChosenLen=@StringLength $ZzChosenThird
+@If ($ZzPg=3) AND ($ZzChosenLen>0) then $ZzPath=$ZzChosenThird
+@If $ZzPg=$ZzHomePage then $ZzPath=$ZzFile
+$ZzTarget=@FileNew $ZzPath /Template=$ZzFile
+@If $ZzTarget<1 then @Goto %OnChangeFlowFailed
+@If $ZzPg=6 then $ZzNewPage=$ZzTarget
+%OnChangeFlowStoreTarget
+@Text[56].Add $ZzTarget
+$ZzPg=$ZzPg+1
+%OnChangeFlowPagesReady
+
+@Text[58].Clear
+@Text[59].Clear
+@Text[63].Clear
+$ZzPlanCount=@Text[57].Count
+$ZzAt=1
+@While $ZzAt<=$ZzPlanCount %OnChangeFlowCopied
+$ZzItem=@Text[57].Line[$ZzAt]
+$ZzDest=@StringPart 1~$ZzItem
+$ZzSource=@StringPart 2~$ZzItem
+$ZzObj=@StringPart 3~$ZzItem
+$ZzStart=@StringPart 4~$ZzItem
+$ZzSpan=@StringPart 5~$ZzItem
+$ZzUse=@StringPart 6~$ZzItem
+$ZzSlot=$ZzDest-$ZzFirst+1
+$ZzTarget=@Text[56].Line[$ZzSlot]
+$ZzNewObj=$ZzObj
+@If $ZzUse=1 then @Goto %OnChangeFlowKeepOriginal
+@ActivateMap $ZzSource
+@If $ZzSource<>$ZzTarget then @Goto %OnChangeFlowCopyAcross
+$ZzCloneLayer=@Map.Object[$ZzObj].LayerID
+$ZzNewObj=@Map.CloneObject $ZzObj ID$ZzCloneLayer
+@If $ZzNewObj<1 then @Goto %OnChangeFlowFailed
+@Text[58].Add $ZzTarget~$ZzNewObj
+@Goto %OnChangeFlowRecordPlaced
+%OnChangeFlowCopyAcross
+@Text[54].Clear
+$ZzSelection=0
+%OnChangeFlowReadSelection
+$ZzSelection=@Map.NextSelected $ZzSelection
+@If $ZzSelection<1 then @Goto %OnChangeFlowSelectionReady
+@Text[54].Add $ZzSelection
+@Goto %OnChangeFlowReadSelection
+%OnChangeFlowSelectionReady
+@Map.DeselectAll
+@Map.SelectObject $ZzObj
+$ZzBefore=@Map[$ZzTarget].Count
+@CopyToMap $ZzTarget
+$ZzNewObj=@Map[$ZzTarget].Count
+@Map.DeselectAll
+$ZzSelections=@Text[54].Count
+@If $ZzSelections>0 then @For $ZzSelIx=1,$ZzSelections {$ZzSelected=@Text[54].Line[$ZzSelIx]; @Map.SelectObject $ZzSelected}
+@If $ZzNewObj<=$ZzBefore then @Goto %OnChangeFlowFailed
+@Text[58].Add $ZzTarget~$ZzNewObj
+@Goto %OnChangeFlowRecordPlaced
+%OnChangeFlowKeepOriginal
+@Text[59].Add $ZzSource~$ZzObj
+%OnChangeFlowRecordPlaced
+@Text[63].Add $ZzDest~$ZzTarget~$ZzNewObj~$ZzStart~$ZzSpan
+$ZzAt=$ZzAt+1
+%OnChangeFlowCopied
+
+$ZzAt=1
+@While $ZzAt<=$ZzPlanCount %OnChangeFlowFragmentsDone
+$ZzItem=@Text[63].Line[$ZzAt]
+$ZzTarget=@StringPart 2~$ZzItem
+$ZzObj=@StringPart 3~$ZzItem
+$ZzStart=@StringPart 4~$ZzItem
+$ZzSpan=@StringPart 5~$ZzItem
+@If $ZzStart<1 then @Goto %OnChangeFlowFragmentNext
+$ZzFull=@Map[$ZzTarget].Object[$ZzObj].TableText
+$ZzFragment=@StringCopy $ZzStart $ZzSpan $ZzFull
+@Map[$ZzTarget].Undo.SaveObject $ZzObj
+@Map[$ZzTarget].Object[$ZzObj].TableText $ZzFragment
+%OnChangeFlowFragmentNext
+$ZzAt=$ZzAt+1
+%OnChangeFlowFragmentsDone
+@If $ZzLocal=1 then @Goto %OnChangeFlowPlacePages
+@If $ZzDupCount>0 then @For $ZzDual=1,$ZzDupCount {$ZzEntry=@Text[53].Line[$ZzDual]; $ZzM=@StringPart 1~$ZzEntry; $ZzO=@StringPart 2~$ZzEntry; @Map[$ZzM].Object[$ZzO].Deleted 1}
+$ZzAt=1
+@While $ZzAt<=$ZzCount %OnChangeFlowPlacePages
+$ZzItem=@Text[60].Line[$ZzAt]
+$ZzSource=@StringPart 3~$ZzItem
+$ZzObj=@StringPart 4~$ZzItem
+$ZzKept=@Text[59].IndexOf $ZzSource~$ZzObj
+@If $ZzKept<1 then {@Map[$ZzSource].DeselectObject $ZzObj; @Map[$ZzSource].Object[$ZzObj].Deleted 1}
+$ZzAt=$ZzAt+1
+
+%OnChangeFlowPlacePages
+@Goto %OnChangeFlowMerged
+@Text[48].Clear
+$MxPrev=0
+$MxIx=1
+@While $MxIx<=$ZzPlanCount %OnChangeFlowMergeDone
+$MxEntry=@Text[63].Line[$MxIx]
+$MxMap=@StringPart 2~$MxEntry
+$MxObj=@StringPart 3~$MxEntry
+$MxLayer=@Map[$MxMap].Object[$MxObj].LayerID
+$MxOpt=@Map[$MxMap].Object[$MxObj].TableOptions
+@Text[47].Text $MxOpt
+$MxCols=@Text[47].Count
+$MxWidth=@Text[47].Value Width1
+$MxY=@Map[$MxMap].Object[$MxObj].Point[1].Y
+@If $MxPrev=0 then @Goto %OnChangeFlowMergeKeep
+@If $MxMap<>$MxPrevMap then @Goto %OnChangeFlowMergeKeep
+@If $MxObj=$MxPrev then @Goto %OnChangeFlowMergeKeep
+@If $MxLayer<>$MxPrevLayer then @Goto %OnChangeFlowMergeKeep
+@If $MxCols<>2 then @Goto %OnChangeFlowMergeKeep
+@If $MxPrevCols<>2 then @Goto %OnChangeFlowMergeKeep
+@If $MxWidth<=0 then @Goto %OnChangeFlowMergeKeep
+@If $MxWidth<>$MxPrevWidth then @Goto %OnChangeFlowMergeKeep
+@If Abs($MxY-$MxPrevY)>0.1 then @Goto %OnChangeFlowMergeKeep
+@If ($MxLayer<>1) AND ($MxLayer<>2) AND ($MxLayer<>6) then @Goto %OnChangeFlowMergeKeep
+$MxLeft=@Map[$MxMap].Object[$MxPrev].TableText
+$MxRight=@Map[$MxMap].Object[$MxObj].TableText
+$MxLen=@StringLength $MxLeft
+$MxRightLen=@StringLength $MxRight
+@If ($MxLen<2) OR ($MxRightLen<1) then @Goto %OnChangeFlowMergeKeep
+$MxLeft=@TrimText $MxLeft
+$MxRight=@TrimText $MxRight
+@Text[46].Clear
+@Text[46].Add $MxLeft
+@Text[46].Add $MxRight
+$MxJoined=@Text[46].Text
+@Map[$MxMap].BeginUpdate
+@Map[$MxMap].Object[$MxPrev].TableText $MxJoined
+@Map[$MxMap].DeselectObject $MxObj
+@Map[$MxMap].Object[$MxObj].Deleted 1
+@Map[$MxMap].EndUpdate
+@Goto %OnChangeFlowMergeNext
+%OnChangeFlowMergeKeep
+@Text[48].Add $MxEntry
+$MxPrev=$MxObj
+$MxPrevMap=$MxMap
+$MxPrevLayer=$MxLayer
+$MxPrevCols=$MxCols
+$MxPrevWidth=$MxWidth
+$MxPrevY=$MxY
+%OnChangeFlowMergeNext
+$MxIx=$MxIx+1
+%OnChangeFlowMergeDone
+@Text[63].Assign Text[48]
+$ZzPlanCount=@Text[63].Count
+%OnChangeFlowMerged
+$ZzAt=1
+$ZzCurrent=0
+$ZzCursor=$ZzTop
+@While $ZzAt<=$ZzPlanCount %OnChangeFlowAllPlaced
+$ZzItem=@Text[63].Line[$ZzAt]
+$ZzDest=@StringPart 1~$ZzItem
+$ZzTarget=@StringPart 2~$ZzItem
+$ZzObj=@StringPart 3~$ZzItem
+@If $ZzCurrent=$ZzTarget then @Goto %OnChangeFlowPlaceOne
+@If $ZzCurrent>0 then @Map.EndUpdate
+@ActivateMap $ZzTarget
+@Map.BeginUpdate
+$ZzCurrent=$ZzTarget
+$ZzCursor=$ZzTop
+%OnChangeFlowPlaceOne
+$ZzOpt=@Map.Object[$ZzObj].TableOptions
+@Text[62].Text $ZzOpt
+$ZzWidth=@Text[62].Value Width1
+$ZzUnit=@Text[62].Value Height
+$ZzCols=@Text[62].Count
+$ZzLayer=@Map.Object[$ZzObj].LayerID
+@Map.RefreshObject $ZzObj
+$ZzX=@Map.Object[$ZzObj].Point[1].X
+$ZzShift=$ZzCursor-$ZzX
+@If Abs($ZzShift)>0.001 then @Map.Object[$ZzObj].Move $ZzShift 0
+$ZzLow=@Map.Object[$ZzObj].Point[3].X
+$ZzCursor=$ZzLow-$ZzGap
+$ZzAt=$ZzAt+1
+%OnChangeFlowAllPlaced
+@If $ZzCurrent>0 then @Map.EndUpdate
+$ZzClose=0
+@If ($ZzGeneration=0) AND ($ZzLocal=0) AND ($ZzLastLoaded>$ZzLastPage) then $ZzClose=@Text[55].Line[$ZzLastLoaded]
+$ZzCloseInspect=$ZzClose
+@If $ZzClose>0 then {$ZzCloseCount=@Map[$ZzClose].Count; @If $ZzCloseCount>0 then @For $ZzCheckIx=1,$ZzCloseCount {$ZzCheckDeleted=@Map[$ZzCloseInspect].Object[$ZzCheckIx].Deleted; $ZzCheckLayer=@Map[$ZzClose].Object[$ZzCheckIx].LayerID; @If ($ZzCheckDeleted=0) AND ($ZzCheckLayer<>5) then $ZzClose=0}}
+@ActivateMap $ZzHome
+; Keep continuation pages open for review and saving.
+@EnableEvents
+$RESULT=ok
+@Break
+
+%OnChangeFlowFailed
+$ZzCleanup=@Text[58].Count
+@If $ZzCleanup>0 then @For $ZzClean=1,$ZzCleanup {$ZzEntry=@Text[58].Line[$ZzClean]; $ZzMap=@StringPart 1~$ZzEntry; $ZzObj=@StringPart 2~$ZzEntry; @Map[$ZzMap].Object[$ZzObj].Deleted 1}
+@If $ZzNewPage>0 then @CloseMap $ZzNewPage
+@EnableEvents
+@ActivateMap $ZzHome
+$RESULT=transfer-failed
+@Break Не вдалося перенести текст. Зміни між сторінками не застосовано.
+%OnChangeFlowLimit
+@ActivateMap $ZzHome
+$RESULT=limit
+@Break Досягнуто ліміту тексту в шаблоні. Максимум шість сторінок.
+%OnChangeFlowMissing
+$ZzAskFromPlan=1
+@If ($ZzGeneration=0) AND ($TransferPages=1) then @Goto %OnChangeAskSiblings
+$RESULT=missing
+$ZzMissingName=@Assign $ZzPrefix$ZzDest$ZzSuffix.dmf
+@Break
+@Break
+%OnChangeAskSiblings
+@If $ZzOpenTried=1 then @Break
+@If $TransferPages=0 then @Break
+@Text[44].Clear
+$ZzTryPage=$ZzHomePage+1
+@While $ZzTryPage<=6 %OnChangeCanOpenDone
+$ZzTryName=@Assign $ZzFolder$ZzPrefix$ZzTryPage$ZzSuffix.dmf
+$ZzTryExists=@FileExists $ZzTryName
+@If $ZzTryExists=1 then @Goto %OnChangeCanOpenNextAliasDone
+@If $ZzAlias=0 then @Goto %OnChangeCanOpenNextAliasDone
+$ZzTryFolder=@ExtractFilePath $ZzTryName
+$ZzTryStem=@Assign $ZzTryFolder$ZzPrefix$ZzTryPage
+$ZzTryPlain=@Assign $ZzTryStem.dmf
+$ZzTryPlainExists=@FileExists $ZzTryPlain
+@If $ZzTryPlainExists=1 then {$ZzTryName=$ZzTryPlain; $ZzTryExists=1; @Goto %OnChangeCanOpenNextAliasDone}
+$ZzTryGPS=@Assign $ZzTryStem (gps).dmf
+$ZzTryGPSExists=@FileExists $ZzTryGPS
+@If $ZzTryGPSExists=1 then {$ZzTryName=$ZzTryGPS; $ZzTryExists=1; @Goto %OnChangeCanOpenNextAliasDone}
+$ZzTrySplit=@Assign $ZzTryStem (поділ).dmf
+$ZzTryJoin=@Assign $ZzTryStem (об'єднання).dmf
+$ZzSplitExists=@FileExists $ZzTrySplit
+$ZzJoinExists=@FileExists $ZzTryJoin
+@If ($ZzSplitExists=1) AND ($ZzJoinExists=1) then @Goto %OnChangeCanOpenNextAmbiguous
+@If $ZzSplitExists=1 then {$ZzTryName=$ZzTrySplit; $ZzTryExists=1}
+@If $ZzJoinExists=1 then {$ZzTryName=$ZzTryJoin; $ZzTryExists=1}
+@Goto %OnChangeCanOpenNextAliasDone
+%OnChangeCanOpenNextAmbiguous
+$ZzTryName=$ZzTrySplit
+$ZzTryExists=1
+%OnChangeCanOpenNextAliasDone
+@If $ZzTryExists=0 then @Goto %OnChangeCanOpenNext
+$ZzTryCount=@MapCount
+$ZzTryOpen=0
+@For $ZzTryIdx=1,$ZzTryCount {$ZzTryFile=@Map[$ZzTryIdx].FileName; @If "$ZzTryFile"="$ZzTryName" then $ZzTryOpen=1}
+@If $ZzTryOpen=0 then @Text[44].Add $ZzTryName
+%OnChangeCanOpenNext
+$ZzTryPage=$ZzTryPage+1
+%OnChangeCanOpenDone
+$ZzToOpen=@Text[44].Count
+@Text[43].Clear
+$ZzFolderUpper=@UpperCase $ZzFolder
+$ZzTdPos=@StringPos \TD\|$ZzFolderUpper
+@If $ZzTdPos<1 then @Goto %OnChangeVariantReady
+$ZzTdEnd=$ZzTdPos+3
+$ZzTdRoot=@StringCopy 1 $ZzTdEnd $ZzFolder
+$ZzTdAfter=$ZzTdEnd+1
+$ZzTdRel=@StringCopy $ZzTdAfter 4096 $ZzFolder
+$ZzTdChild=@StringPart 1\$ZzTdRel
+$ZzTdChildUpper=@UpperCase $ZzTdChild
+@If "$ZzTdChildUpper"="TEMP" then @Goto %OnChangeVariantReady
+$ZzTdDoc=@StringCopy 1 3 $ZzTdChild
+$ZzTdDoc=@UpperCase $ZzTdDoc
+$ZzTree=$ZzTdRoot
+@If "$ZzTdDoc"="DOC" then $ZzTree=@Assign $ZzTdRoot$ZzTdChild\
+@Text[42].FolderListTree *Поясн*.dmf $ZzTree
+$ZzTreeCount=@Text[42].Count
+$ZzTreeI=1
+%OnChangeVariantLoop
+@If $ZzTreeI>$ZzTreeCount then @Goto %OnChangeVariantReady
+$ZzTreeFile=@Text[42].Line[$ZzTreeI]
+$ZzTreeI=$ZzTreeI+1
+$ZzTreeFolder=@ExtractFilePath $ZzTreeFile
+@If "$ZzTreeFolder"="$ZzFolder" then @Goto %OnChangeVariantLoop
+$ZzTreeRel=@StringCopy $ZzTdAfter 4096 $ZzTreeFolder
+$ZzTreeMain=@StringPart 1\$ZzTreeRel
+$ZzTreeMain=@StringCopy 1 3 $ZzTreeMain
+$ZzTreeMain=@UpperCase $ZzTreeMain
+@If "$ZzTreeMain"<>"DOC" then @Goto %OnChangeVariantLoop
+$ZzTreeNested=@StringPart 2\$ZzTreeRel
+$ZzTreeNestedSize=@StringLength $ZzTreeNested
+@If ($ZzTreeNestedSize=0) AND ("$ZzTreeFolder"<>"$ZzTree") then @Goto %OnChangeVariantLoop
+$ZzTreeFilename=@ExtractFileName $ZzTreeFile
+$ZzTreePage=@StringCopy $ZzPageAt 1 $ZzTreeFilename
+@If ($ZzTreePage<1) OR ($ZzTreePage>6) OR ($ZzTreePage<=$ZzHomePage) then @Goto %OnChangeVariantLoop
+$ZzTreeExpected=@Assign $ZzPrefix$ZzTreePage$ZzSuffix.dmf
+$ZzTreeOkay=0
+@If "$ZzTreeExpected"="$ZzTreeFilename" then $ZzTreeOkay=1
+$ZzTreeStem=@Assign $ZzPrefix$ZzTreePage
+$ZzTreePlain=@Assign $ZzTreeStem.dmf
+$ZzTreeGps=@Assign $ZzTreeStem (gps).dmf
+$ZzTreeSplit=@Assign $ZzTreeStem (поділ).dmf
+$ZzTreeJoin=@Assign $ZzTreeStem (об'єднання).dmf
+@If ($ZzAlias=1) AND (("$ZzTreeFilename"="$ZzTreePlain") OR ("$ZzTreeFilename"="$ZzTreeGps") OR ("$ZzTreeFilename"="$ZzTreeSplit") OR ("$ZzTreeFilename"="$ZzTreeJoin")) then $ZzTreeOkay=1
+@If $ZzTreeOkay=0 then @Goto %OnChangeVariantLoop
+$ZzTreeListed=@Text[43].IndexOf $ZzTreeFolder
+@If $ZzTreeListed<1 then @Text[43].Add $ZzTreeFolder
+@Goto %OnChangeVariantLoop
+%OnChangeVariantReady
+$ZzVariants=@Text[43].Count
+@If ($ZzToOpen=0) AND ($ZzVariants=0) then @Goto %OnChangeNoSiblingFiles
+$ZzConsent=@Dialog.Confirm Для коректного редагування даної сторінки потрібно відкрити інші сторінки пояснювальних записок для автоматичного перенесення туди (чи звідти) текстових блоків. Відкрити інші сторінки?
+@If $ZzConsent<>1 then @Break
+@If $ZzVariants<1 then @Goto %OnChangeVariantSelected
+@Text[40].Clear
+@Text[40].Add $ZzFolder
+@Text[40].Append Text[43]
+$ZzChoices=@Text[40].Text
+$ZzVariant=@Dialog.ListSelect Виберіть папку. Перший рядок — поточна папка|$ZzChoices
+$ZzVariantLen=@StringLength $ZzVariant
+@If $ZzVariantLen=0 then @Break
+%OnChangeVariantSelected
+@Text[44].Clear
+$ZzTryPage=1
+@While $ZzTryPage<=6 %OnChangeVariantFilesDone
+@If $ZzTryPage=$ZzHomePage then @Goto %OnChangeVariantFileNext
+$ZzTryName=@Assign $ZzFolder$ZzPrefix$ZzTryPage$ZzSuffix.dmf
+$ZzVariantLen=@StringLength $ZzVariant
+@If $ZzVariantLen>0 then {$ZzAlt=@Assign $ZzVariant$ZzPrefix$ZzTryPage$ZzSuffix.dmf; $ZzAltExists=@FileExists $ZzAlt; @If $ZzAltExists=1 then $ZzTryName=$ZzAlt}
+$ZzTryExists=@FileExists $ZzTryName
+@If $ZzTryExists=1 then @Goto %OnChangeVariantFileNextAliasDone
+@If $ZzAlias=0 then @Goto %OnChangeVariantFileNextAliasDone
+$ZzTryFolder=@ExtractFilePath $ZzTryName
+$ZzTryStem=@Assign $ZzTryFolder$ZzPrefix$ZzTryPage
+$ZzTryPlain=@Assign $ZzTryStem.dmf
+$ZzTryPlainExists=@FileExists $ZzTryPlain
+@If $ZzTryPlainExists=1 then {$ZzTryName=$ZzTryPlain; $ZzTryExists=1; @Goto %OnChangeVariantFileNextAliasDone}
+$ZzTryGPS=@Assign $ZzTryStem (gps).dmf
+$ZzTryGPSExists=@FileExists $ZzTryGPS
+@If $ZzTryGPSExists=1 then {$ZzTryName=$ZzTryGPS; $ZzTryExists=1; @Goto %OnChangeVariantFileNextAliasDone}
+$ZzTrySplit=@Assign $ZzTryStem (поділ).dmf
+$ZzTryJoin=@Assign $ZzTryStem (об'єднання).dmf
+$ZzSplitExists=@FileExists $ZzTrySplit
+$ZzJoinExists=@FileExists $ZzTryJoin
+@If ($ZzSplitExists=1) AND ($ZzJoinExists=1) then @Goto %OnChangeVariantFileNextAmbiguous
+@If $ZzSplitExists=1 then {$ZzTryName=$ZzTrySplit; $ZzTryExists=1}
+@If $ZzJoinExists=1 then {$ZzTryName=$ZzTryJoin; $ZzTryExists=1}
+@Goto %OnChangeVariantFileNextAliasDone
+%OnChangeVariantFileNextAmbiguous
+$ZzTryName=@Dialog.ListSelect Виберіть варіант сторінки пояснювальної записки|$ZzTrySplit|$ZzTryJoin
+$ZzChosenThird=$ZzTryName
+$ZzTryExists=@FileExists $ZzTryName
+@If $ZzTryExists=0 then @Break
+%OnChangeVariantFileNextAliasDone
+@If $ZzTryExists=0 then @Goto %OnChangeVariantFileNext
+$ZzTryCount=@MapCount
+$ZzTryOpen=0
+@For $ZzTryIdx=1,$ZzTryCount {$ZzTryFile=@Map[$ZzTryIdx].FileName; @If "$ZzTryFile"="$ZzTryName" then $ZzTryOpen=1}
+@If $ZzTryOpen=0 then @Text[44].Add $ZzTryName
+%OnChangeVariantFileNext
+$ZzTryPage=$ZzTryPage+1
+%OnChangeVariantFilesDone
+$ZzToOpen=@Text[44].Count
+@If $ZzToOpen<1 then @Goto %OnChangeNoSiblingFiles
+$ZzOpenTried=1
+@DisableEvents
+@For $ZzTryIdx=1,$ZzToOpen {$ZzTryFile=@Text[44].Line[$ZzTryIdx]; @FileOpen $ZzTryFile}
+@ActivateMap $ZzHome
+@EnableEvents
+@Goto %OnChangeRescanSiblings
+%OnChangeNoSiblingFiles
+$ZzOpenTried=1
+@If $ZzAskFromPlan=1 then @Break
+@Goto %OnChangeAfterSiblingCheck
+%OnChangeBezScr
+;
