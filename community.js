@@ -1,26 +1,16 @@
 const API = 'https://digitals-pages-community.kadnef.workers.dev';
 const siteKey = '0x4AAAAAAGXjhenbKlfW0Oj1';
 const siteRoot = new URL('./', import.meta.url);
-const titles = {
-  'scrDoc/WhatNew.html': 'Документація 5.0',
-  'scrDoc/': 'Модуль «Документація»',
-  'scrDoc/split-merge.html': 'Поділ та об’єднання земельних ділянок',
-  'scrDoc/WhatNew501.html': 'Документація 5.01',
-  'scrDoc/WhatNew502.html': 'Документація 5.02',
-  'scrDoc/WhatNew503.html': 'Документація 5.03',
-  'scrDoc/WhatNew504.html': 'Документація 5.04',
-  'scrDoc/WhatNew505.html': 'Документація 5.05',
-  'scrDGM/': 'Схема прив’язки до пунктів ДГМ',
-  'scrField/': 'Відомість про контроль диференційного поля',
-  'scrRTK/': 'Шаблони для звіту з RTK',
-  'scrRTK/WhatNew.html': 'Що нового у скрипті RTK',
-  'scrRTK/requisites.html': 'Реквізити в DMT-шаблонах',
-  'scrXML/': 'Скрипт-модуль «XML»',
-  'scrXML/WhatNew.html': 'Оновлення модуля XML'
-};
+const articlePath = /^scr[A-Za-z0-9]+\/(?:[A-Za-z0-9_-]+\/)*(?:[A-Za-z0-9_-]+\.html)?$/;
 const path = location.pathname.slice(siteRoot.pathname.length);
 const page = path.replace(/(?:^|\/)index\.html$/, match => match.startsWith('/') ? '/' : '');
-const host = document.querySelector('[data-digitals-community]');
+const article = document.querySelector('main article, article');
+let host = document.querySelector('[data-digitals-community]');
+if (!host && article && articlePath.test(page)) {
+  host = document.createElement('div');
+  article.after(host);
+}
+if (host) host.classList.add('digitals-community');
 const number = new Intl.NumberFormat('uk-UA');
 const date = new Intl.DateTimeFormat('uk-UA', {dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Kyiv'});
 
@@ -88,10 +78,21 @@ async function recentComments(container) {
       return;
     }
     const list = el('ul', '', 'digitals-recent-list');
+    const pageTitles = new Map();
+    for (const {page} of comments) {
+      if (!articlePath.test(page) || pageTitles.has(page)) continue;
+      const url = new URL(page, siteRoot);
+      pageTitles.set(page, fetch(url, {signal: AbortSignal.timeout(5000)})
+        .then(response => response.ok ? response.text() : '')
+        .then(html => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          return doc.querySelector('h1')?.textContent.trim() || doc.title.trim() || page;
+        }).catch(() => page));
+    }
     for (const comment of comments) {
-      if (!Object.hasOwn(titles, comment.page)) continue;
+      if (!pageTitles.has(comment.page)) continue;
       const item = el('li');
-      const link = el('a', titles[comment.page]);
+      const link = el('a', await pageTitles.get(comment.page));
       link.href = new URL(comment.page + '?comment=' + comment.id + '#comment-' + comment.id, siteRoot).href;
       item.append(authorAndTime(comment.author, comment.created), link, el('p', comment.snippet));
       list.append(item);
@@ -227,19 +228,24 @@ function articleComments(container) {
   const section = panel('digitals-comments', 'Коментарі');
   const list = el('div', '', 'digitals-comment-list');
   const status = el('p', 'Завантаження…', 'digitals-status');
+  const formHost = el('div');
   const more = el('button', 'Показати попередні коментарі');
   more.type = 'button';
   more.hidden = true;
   const target = /^comment-(\d+)$/.exec(location.hash.slice(1));
   let before = target && Number.isSafeInteger(Number(target[1]) + 1) ? String(Number(target[1]) + 1) : undefined;
-  commentForm(section);
-  section.append(status, list, more);
+  section.append(formHost, status, list, more);
   container.append(section);
+  let formAdded = false;
 
   async function load() {
     more.disabled = true;
     try {
       const data = await request('/comments', before ? {page, before} : {page});
+      if (!formAdded) {
+        formAdded = true;
+        commentForm(formHost);
+      }
       for (const comment of data.items) {
         const item = el('article', '', 'digitals-comment');
         item.id = 'comment-' + comment.id;
@@ -272,7 +278,7 @@ async function addSharedMenu() {
     // The page's existing navigation remains available.
   }
 }
-const hasCommunity = host && (!page || page === 'comments.html' || Object.hasOwn(titles, page));
+const hasCommunity = host && (!page || page === 'comments.html' || articlePath.test(page));
 if (hasCommunity || document.querySelector('[data-digitals-menu]')) {
   addSharedMenu();
 }
